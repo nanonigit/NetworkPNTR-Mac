@@ -33,13 +33,13 @@ struct ChatAssistantAnswerView: View {
 
     var body: some View {
         ChatMarkdownAnswer(markdown: model.answer, isError: activity.isError == true)
-        .padding(12)
-        .background(Color.secondary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
-        .task(id: loadKey) {
-            await model.load(conversationID: conversationID, activity: activity, detail: workspace.detail)
-        }
-        .onDisappear { model.stop() }
-        .accessibilityIdentifier("chat-answer-\(conversationID)-\(activity.seq)")
+            .padding(12)
+            .background(Color.secondary.opacity(0.05), in: RoundedRectangle(cornerRadius: 10))
+            .task(id: loadKey) {
+                await model.load(conversationID: conversationID, activity: activity, detail: workspace.detail)
+            }
+            .onDisappear { model.stop() }
+            .accessibilityIdentifier("chat-answer-\(conversationID)-\(activity.seq)")
     }
 }
 
