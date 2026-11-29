@@ -1,18 +1,5 @@
 import NetworkPNTRCore
 import SwiftUI
-import Textual
-
-/// Parses the same full Markdown structure as the browser while keeping rendering offline.
-@MainActor struct IsolatedChatMarkdownParser: MarkupParser {
-    func attributedString(for input: String) throws -> AttributedString {
-        var content = try AttributedStringMarkdownParser.markdown().attributedString(for: input)
-        for range in content.runs.map(\.range) where content[range].imageURL != nil {
-            // Answer text is untrusted. Do not let a rendered image initiate host network traffic.
-            content[range].imageURL = nil
-        }
-        return content
-    }
-}
 
 struct ChatAssistantAnswerView: View {
     let workspace: ChatWorkspace
@@ -54,9 +41,7 @@ struct ChatMarkdownAnswer: View {
                 .textSelection(.enabled)
                 .frame(maxWidth: .infinity, alignment: .leading)
         } else {
-            StructuredText(markdown, parser: IsolatedChatMarkdownParser())
-                .textual.structuredTextStyle(.gitHub)
-                .textual.textSelection(.enabled)
+            IsolatedMarkdownView(markdown: markdown)
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
     }

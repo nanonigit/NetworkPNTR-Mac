@@ -27,7 +27,7 @@ final class ChatMarkdownRenderingTests: XCTestCase {
         ![private host](https://127.0.0.1/private.png)
         """
 
-        let attributed = try IsolatedChatMarkdownParser().attributedString(for: source)
+        let attributed = try IsolatedMarkdownParser().attributedString(for: source)
         let renderedText = String(attributed.characters)
         XCTAssertTrue(renderedText.contains("Assessment summary"))
         XCTAssertTrue(renderedText.contains("Headers"))

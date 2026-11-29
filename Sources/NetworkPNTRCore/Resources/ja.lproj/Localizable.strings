@@ -1225,7 +1225,15 @@
 	<key>finding.ui.refresh</key>
 	<string>更新</string>
 	<key>finding.ui.report</key>
-	<string>レポート</string>
+	<string>詳細レポート</string>
+	<key>finding.ui.reportCopied</key>
+	<string>コピーしました</string>
+	<key>finding.ui.reportCopy</key>
+	<string>コピー</string>
+	<key>finding.ui.reportCopyFailed</key>
+	<string>レポートをコピーできませんでした。</string>
+	<key>finding.ui.reportEmpty</key>
+	<string>詳細レポートはありません。</string>
 	<key>finding.ui.reportStale</key>
 	<string>このレポートは最新の根拠を反映していません。</string>
 	<key>finding.ui.save</key>

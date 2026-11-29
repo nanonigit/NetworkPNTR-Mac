@@ -1225,7 +1225,15 @@
 	<key>finding.ui.refresh</key>
 	<string>Refresh</string>
 	<key>finding.ui.report</key>
-	<string>Report</string>
+	<string>Detailed report</string>
+	<key>finding.ui.reportCopied</key>
+	<string>Copied</string>
+	<key>finding.ui.reportCopy</key>
+	<string>Copy</string>
+	<key>finding.ui.reportCopyFailed</key>
+	<string>Unable to copy report.</string>
+	<key>finding.ui.reportEmpty</key>
+	<string>No detailed report is available.</string>
 	<key>finding.ui.reportStale</key>
 	<string>This report predates the current evidence.</string>
 	<key>finding.ui.save</key>

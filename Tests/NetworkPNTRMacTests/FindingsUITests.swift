@@ -215,9 +215,10 @@ final class FindingsUITests: XCTestCase {
     }
     @MainActor func testDetailReadOnlyProvenanceAndFailureNoticesHostWithoutExtraRequests() async throws {
         let (api,screen) = await make()
-        for variant in 0..<3 {
+        for variant in 0..<4 {
             var object = try XCTUnwrap(JSONSerialization.jsonObject(with:Data(api.row.utf8)) as? [String:Any])
-            object["report_stale"] = true
+            object["report_stale"] = variant == 0
+            object["report"] = variant == 3 ? "" : "# Finding report\n\n**High** severity with `HTTP 200` evidence."
             if variant == 1 { object["inherited"] = true; object["source_task_id"] = "11" }
             if variant == 2 { object["finding_id"] = NSNull(); object["status"] = "literal 中文 한국어" }
             let row = try BackendJSONCoding.decode(FindingRecord.self,from:JSONSerialization.data(withJSONObject:object))
@@ -226,8 +227,9 @@ final class FindingsUITests: XCTestCase {
             for language in AppLanguage.allCases {
                 let host = NSHostingView(rootView:FindingDetailPanel(model:screen,onTask:{_ in}).environment(\.locale,language.locale))
                 host.frame = NSRect(x:0,y:0,width:360,height:800); host.layoutSubtreeIfNeeded(); XCTAssertNil(host.window)
+                XCTAssertTrue(host.fittingSize.width.isFinite); XCTAssertTrue(host.fittingSize.height.isFinite)
             }
-            XCTAssertEqual(api.paths.count,before); if variant > 0 { XCTAssertFalse(screen.beginEdit(row)) }
+            XCTAssertEqual(api.paths.count,before); if variant == 1 || variant == 2 { XCTAssertFalse(screen.beginEdit(row)) }
         }
         api.readStatus = 503; await screen.store.refreshView(); await screen.store.refreshStats()
         XCTAssertTrue(screen.store.flat.read.isStale); XCTAssertNotNil(screen.store.flat.read.failure)

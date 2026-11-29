@@ -5,6 +5,8 @@ import SwiftUI
     let model: FindingScreenModel
     let onTask: (String) -> Void
     @Environment(\.locale) private var locale
+    @State private var reportCopyState: ReportCopyState = .idle
+    @State private var reportCopyResetTask: Task<Void, Never>?
     private var language: AppLanguage { .preferred(in:[locale.identifier]) }
     private func s(_ key: AppStringKey) -> String { AppStrings.text(key,language:language) }
     var body: some View {
@@ -38,16 +40,77 @@ import SwiftUI
                         Button(s(.evidenceUITitle),systemImage:"network") { _ = model.beginTraffic(owner:owner,revision:revision) }
                             .disabled(!model.controlsAvailable || model.store.detail.isStale || model.store.detail.isLoading)
                     }
-                    if row.reportStale { Text(s(.findingUIReportStale)).foregroundStyle(.orange) }
-                    section(.findingUIReport,row.report)
+                    reportSection(row)
                 } else if !model.store.detail.isLoading { Text(s(.findingUINoSelection)).foregroundStyle(.secondary) }
             }.frame(maxWidth:.infinity,alignment:.leading).padding()
         }
+        .onDisappear { resetReportCopyState() }
     }
+
+    private func reportSection(_ row: FindingRecord) -> some View {
+        VStack(alignment:.leading,spacing:8) {
+            HStack {
+                Text(s(.findingUIReport)).font(.headline)
+                Spacer()
+                if !row.report.isEmpty {
+                    Button {
+                        copyReport(row.report)
+                    } label: {
+                        Label(reportCopyLabel, systemImage: reportCopyState == .copied ? "checkmark" : "doc.on.doc")
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("finding-report-copy")
+                }
+            }
+            if row.reportStale { Text(s(.findingUIReportStale)).foregroundStyle(.orange) }
+            if row.report.isEmpty {
+                Text(s(.findingUIReportEmpty)).foregroundStyle(.secondary)
+            } else {
+                IsolatedMarkdownView(markdown: row.report)
+                    .frame(maxWidth:.infinity,alignment:.leading)
+                    .padding(12)
+                    .background(Color.secondary.opacity(0.05),in:RoundedRectangle(cornerRadius:8))
+                    .accessibilityIdentifier("finding-report-markdown")
+            }
+            if reportCopyState == .failed {
+                Text(s(.findingUIReportCopyFailed)).foregroundStyle(.red)
+            }
+        }
+        .frame(maxWidth:.infinity,alignment:.leading)
+        .onChange(of: row.identity) { _, _ in resetReportCopyState() }
+        .onChange(of: row.report) { _, _ in resetReportCopyState() }
+    }
+
+    private var reportCopyLabel: String {
+        reportCopyState == .copied ? s(.findingUIReportCopied) : s(.findingUIReportCopy)
+    }
+
+    private func copyReport(_ report: String) {
+        reportCopyResetTask?.cancel()
+        guard FindingReportClipboard.copy(report) else {
+            reportCopyState = .failed
+            return
+        }
+        reportCopyState = .copied
+        reportCopyResetTask = Task { @MainActor in
+            try? await Task.sleep(for:.seconds(1.5))
+            guard !Task.isCancelled else { return }
+            reportCopyState = .idle
+        }
+    }
+
+    private func resetReportCopyState() {
+        reportCopyResetTask?.cancel()
+        reportCopyResetTask = nil
+        reportCopyState = .idle
+    }
+
     private func section(_ key: AppStringKey,_ value: String) -> some View {
         VStack(alignment:.leading,spacing:6) { Text(s(key)).font(.headline); Text(value.isEmpty ? "—" : value).textSelection(.enabled).frame(maxWidth:.infinity,alignment:.leading) }
     }
 }
+
+private enum ReportCopyState { case idle, copied, failed }
 
 @MainActor struct FindingMutationNotice: View {
     let model: FindingScreenModel

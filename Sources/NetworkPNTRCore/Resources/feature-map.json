@@ -78,15 +78,18 @@
       ],
       "evidence": [
         "Sources/NetworkPNTRMac/FindingDetailPanel.swift",
-        "Sources/NetworkPNTRMac/FindingsView.swift"
+        "Sources/NetworkPNTRMac/FindingsView.swift",
+        "Sources/NetworkPNTRMac/IsolatedMarkdownView.swift",
+        "Sources/NetworkPNTRMac/FindingReportClipboard.swift",
+        "Tests/NetworkPNTRMacTests/FindingReportMarkdownTests.swift"
       ],
       "remainingGates": [
         "Implement finding export and compare file contents and save behavior",
         "Add the Retest panel and execute/retest workflow",
         "Add the Deepen action",
         "Add the Lineage attack-graph tab",
-        "Render saved reports as Markdown and add copy behavior",
-        "Compare these actions, loading/errors and persistence with the pinned browser"
+        "Compare rendered report Markdown and raw-copy behavior, including empty and stale states, in paired native/browser UI",
+        "Compare export, Retest, Deepen, Lineage, loading/errors and persistence with the pinned browser"
       ]
     },
     {

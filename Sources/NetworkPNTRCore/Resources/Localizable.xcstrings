@@ -18613,13 +18613,81 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Report"
+            "value": "Detailed report"
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レポート"
+            "value": "詳細レポート"
+          }
+        }
+      }
+    },
+    "finding.ui.reportCopy": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copy"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピー"
+          }
+        }
+      }
+    },
+    "finding.ui.reportCopied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Copied"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "コピーしました"
+          }
+        }
+      }
+    },
+    "finding.ui.reportCopyFailed": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unable to copy report."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レポートをコピーできませんでした。"
+          }
+        }
+      }
+    },
+    "finding.ui.reportEmpty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No detailed report is available."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "詳細レポートはありません。"
           }
         }
       }

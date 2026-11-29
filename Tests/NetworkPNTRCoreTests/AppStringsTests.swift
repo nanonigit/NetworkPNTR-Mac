@@ -15,6 +15,11 @@ final class AppStringsTests: XCTestCase {
         XCTAssertEqual(AppStrings.text(.runtime, language: .japanese), "実行環境")
         XCTAssertEqual(AppStrings.text(.language, language: .english), "Language")
         XCTAssertEqual(AppStrings.text(.language, language: .japanese), "言語")
+        XCTAssertEqual(AppStrings.text(.findingUIReport, language: .english), "Detailed report")
+        XCTAssertEqual(AppStrings.text(.findingUIReport, language: .japanese), "詳細レポート")
+        XCTAssertEqual(AppStrings.text(.findingUIReportCopy, language: .english), "Copy")
+        XCTAssertEqual(AppStrings.text(.findingUIReportCopy, language: .japanese), "コピー")
+        XCTAssertEqual(AppStrings.text(.findingUIReportEmpty, language: .japanese), "詳細レポートはありません。")
     }
     func testFeatureTitlesCoverEntirePinnedCatalogAndPreserveUnknownContent() throws {
         let catalog = try FeatureCatalog.load()
