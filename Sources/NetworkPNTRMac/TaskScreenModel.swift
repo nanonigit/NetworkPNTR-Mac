@@ -21,17 +21,19 @@ struct TaskDialog: Identifiable {
     let categories: TaskCategoryWorkspace?
     private(set) var taskTab: TaskScreenTab = .live
     private(set) var archiveQueryDraft = ""
+    private(set) var taskPage = 1
+    private(set) var taskPageSize = TaskListPagination.defaultPageSize
     private(set) var isRefreshingAfterArchive = false
     @ObservationIgnored private var archiveRefreshTask: Task<Void,Never>?
     @ObservationIgnored private var archiveGateWatch: UUID?
     @ObservationIgnored private var archiveRefreshPending = false
     @ObservationIgnored private var archiveRefreshTicket = UUID()
     @ObservationIgnored private var handledReconciliation: UUID?
-    var categoryFilter: TaskCategoryFilter = .all
-    var query = ""
-    var status: String?
-    var sort: TaskSortField = .id
-    var ascending = false
+    var categoryFilter: TaskCategoryFilter = .all { didSet { if oldValue != categoryFilter { taskPage = 1 } } }
+    var query = "" { didSet { if oldValue != query { taskPage = 1 } } }
+    var status: String? { didSet { if oldValue != status { taskPage = 1 } } }
+    var sort: TaskSortField = .id { didSet { if oldValue != sort { taskPage = 1 } } }
+    var ascending = false { didSet { if oldValue != ascending { taskPage = 1 } } }
     var renameDraft = ""
     var deletionOptions = TaskDeletionOptions()
     private(set) var dialog: TaskDialog?
@@ -176,6 +178,21 @@ struct TaskDialog: Identifiable {
         return creation.open() != nil
     }
     var busy: Bool { archiveActions?.context != nil || archiveActions?.acknowledgement != nil || archiveActions?.isSubmitting == true || archives?.isMutating == true || bulk?.context != nil || bulk?.isMutating == true || bulk?.acknowledgement != nil || categories?.context != nil || categories?.isMutating == true || isSubmitting || store.isMutating || creation?.isSubmitting == true || creation?.isUploading == true || creation?.isPicking == true || creation?.templateManager?.context != nil || creation?.templateManager?.isMutating == true }
+    var filteredTaskCount: Int {
+        TaskPresentation.rows(store.list.value ?? [], query: query, status: status, category: categoryFilter, sort: sort, ascending: ascending, now: 0).count
+    }
+    func taskPageRows(now: Int64) -> [TaskRecord] {
+        let rows = TaskPresentation.rows(store.list.value ?? [], query: query, status: status, category: categoryFilter, sort: sort, ascending: ascending, now: now)
+        return TaskListPagination(page: taskPage, pageSize: taskPageSize, totalCount: rows.count).slice(rows)
+    }
+    func setTaskPage(_ page: Int, totalCount: Int) {
+        taskPage = TaskListPagination(page: page, pageSize: taskPageSize, totalCount: totalCount).page
+    }
+    func setTaskPageSize(_ pageSize: Int) {
+        taskPageSize = TaskListPagination(page: 1, pageSize: pageSize, totalCount: 0).pageSize
+        taskPage = 1
+    }
+    func clampTaskPage(totalCount: Int) { setTaskPage(taskPage, totalCount: totalCount) }
     func select(_ id: String?) {
         guard archiveActions?.context == nil, archiveActions?.isSubmitting != true, bulk?.context == nil, bulk?.isMutating != true else { return }
         selectionTask?.cancel()
@@ -230,6 +247,6 @@ struct TaskDialog: Identifiable {
         archiveActions?.suspend(); archives?.stop(); bulk?.suspend(); categories?.suspend(); lifecycle = UUID(); selectionTask?.cancel(); selectionTask = nil; creation?.suspendAttachments(); store.stop() }
     func reset() {
         stop(); taskTab = .live; archiveQueryDraft = ""; handledReconciliation = nil; archiveActions?.reset(); archives?.reset(); bulk?.reset(); categories?.reset(); categoryFilter = .all; creation?.reset(); store.reset(); dialog = nil; renameDraft = ""; query = ""; status = nil
-        sort = .id; ascending = false; deletionOptions = .init(); dialogUncertain = false; dialogFailure = nil
+        sort = .id; ascending = false; taskPage = 1; taskPageSize = TaskListPagination.defaultPageSize; deletionOptions = .init(); dialogUncertain = false; dialogFailure = nil
     }
 }

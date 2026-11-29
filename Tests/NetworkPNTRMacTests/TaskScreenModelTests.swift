@@ -175,6 +175,16 @@ final class TaskScreenModelTests: XCTestCase {
         model.status = "running"
         XCTAssertEqual(model.taskPage, 1)
 
+        model.setTaskPage(3, totalCount: 45)
+        model.categoryFilter = .uncategorized
+        XCTAssertEqual(model.taskPage, 1)
+        model.setTaskPage(3, totalCount: 45)
+        model.sort = .created
+        XCTAssertEqual(model.taskPage, 1)
+        model.setTaskPage(3, totalCount: 45)
+        model.ascending.toggle()
+        XCTAssertEqual(model.taskPage, 1)
+
         model.setTaskPage(2, totalCount: 45)
         model.setTaskPageSize(50)
         XCTAssertEqual(model.taskPageSize, 50)

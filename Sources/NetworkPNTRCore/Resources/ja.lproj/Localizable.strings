@@ -1758,6 +1758,18 @@
 	<string>環境に接続できませんでした</string>
 	<key>native.session.unavailableDetail</key>
 	<string>もう一度試すか、実行環境を確認してください。</string>
+	<key>pagination.empty</key>
+	<string>全 0 件</string>
+	<key>pagination.next</key>
+	<string>次のページ</string>
+	<key>pagination.page</key>
+	<string>{page}ページ</string>
+	<key>pagination.perPage</key>
+	<string>件/ページ</string>
+	<key>pagination.previous</key>
+	<string>前のページ</string>
+	<key>pagination.range</key>
+	<string>{from}–{to} / 全 {total} 件</string>
 	<key>runtime.ui.aRTEXStarting</key>
 	<string>NetworkPNTRを起動しています</string>
 	<key>runtime.ui.cloudRelayActive</key>

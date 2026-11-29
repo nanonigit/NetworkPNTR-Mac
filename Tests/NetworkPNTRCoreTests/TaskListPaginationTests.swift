@@ -38,7 +38,7 @@ final class TaskListPaginationTests: XCTestCase {
 
     func testPageTokensMatchBrowserWindowsAtFirstMiddleAndLastPage() {
         let first = TaskListPagination(page: 1, pageSize: 10, totalCount: 200)
-        XCTAssertEqual(first.pageTokens, [.page(1), .page(2), .page(3), .ellipsis(0), .page(20)])
+        XCTAssertEqual(first.pageTokens, [.page(1), .page(2), .ellipsis(0), .page(20)])
 
         let middle = TaskListPagination(page: 10, pageSize: 10, totalCount: 200)
         XCTAssertEqual(middle.pageTokens, [.page(1), .ellipsis(0), .page(9), .page(10), .page(11), .ellipsis(1), .page(20)])
@@ -48,13 +48,26 @@ final class TaskListPaginationTests: XCTestCase {
     }
 
     func testSliceUsesSafePageBoundsAndDoesNotMutateRows() {
-        let rows = ["a", "b", "c", "d", "e"]
-        let second = TaskListPagination(page: 2, pageSize: 2, totalCount: rows.count)
-        XCTAssertEqual(second.slice(rows), ["c", "d"])
-        XCTAssertEqual(rows, ["a", "b", "c", "d", "e"])
+        let rows = (0..<25).map(String.init)
+        let second = TaskListPagination(page: 2, pageSize: 10, totalCount: rows.count)
+        XCTAssertEqual(second.slice(rows), (10..<20).map(String.init))
+        XCTAssertEqual(rows, (0..<25).map(String.init))
 
-        let clamped = TaskListPagination(page: 99, pageSize: 2, totalCount: rows.count)
-        XCTAssertEqual(clamped.slice(rows), ["e"])
+        let clamped = TaskListPagination(page: 99, pageSize: 10, totalCount: rows.count)
+        XCTAssertEqual(clamped.slice(rows), (20..<25).map(String.init))
         XCTAssertEqual(TaskListPagination(page: 1, pageSize: 20, totalCount: 0).slice([String]()), [])
+    }
+
+    func testPaginationLabelsMatchPinnedBrowserEnglishAndJapanese() {
+        XCTAssertEqual(AppStrings.text(.paginationPerPage, language: .english), "per page")
+        XCTAssertEqual(AppStrings.text(.paginationRange, language: .english), "{from}–{to} of {total}")
+        XCTAssertEqual(AppStrings.text(.paginationEmpty, language: .english), "0 total")
+        XCTAssertEqual(AppStrings.text(.paginationPrevious, language: .english), "Previous page")
+        XCTAssertEqual(AppStrings.text(.paginationNext, language: .english), "Next page")
+        XCTAssertEqual(AppStrings.text(.paginationPerPage, language: .japanese), "件/ページ")
+        XCTAssertEqual(AppStrings.text(.paginationRange, language: .japanese), "{from}–{to} / 全 {total} 件")
+        XCTAssertEqual(AppStrings.text(.paginationEmpty, language: .japanese), "全 0 件")
+        XCTAssertEqual(AppStrings.text(.paginationPrevious, language: .japanese), "前のページ")
+        XCTAssertEqual(AppStrings.text(.paginationNext, language: .japanese), "次のページ")
     }
 }

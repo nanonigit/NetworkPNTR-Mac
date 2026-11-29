@@ -41,7 +41,9 @@ import SwiftUI
             } else {
             filters
             if let bulk = model.bulk {
-                TaskBulkToolbar(screen:model,model:bulk,visibleIDs:TaskPresentation.rows(model.store.list.value ?? [],query:model.query,status:model.status,category:model.categoryFilter,sort:model.sort,ascending:model.ascending,now:Int64(Date().timeIntervalSince1970)).map(\.id))
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    TaskBulkToolbar(screen:model,model:bulk,visibleIDs:model.taskPageRows(now:Int64(context.date.timeIntervalSince1970)).map(\.id))
+                }
                 if bulk.context == nil { TaskBulkSummary(model:bulk) }
                 if let failure = bulk.failure { Text(failure.text(language:language)).foregroundStyle(.red) }
                 if !bulk.uncertainIDs.isEmpty, bulk.context == nil {
@@ -56,6 +58,8 @@ import SwiftUI
                 taskTable.frame(minWidth: 380)
                 TaskDetailView(model: model).frame(minWidth: 280, idealWidth: 350, maxWidth: 480)
             }
+            Divider()
+            pagination
             }
         }
         .padding(20).navigationTitle(s(.taskUITitle))
@@ -90,6 +94,7 @@ import SwiftUI
             await model.runTaskTab()
         }
         .onDisappear { model.stop() }
+        .onChange(of: model.filteredTaskCount) { _, totalCount in model.clampTaskPage(totalCount: totalCount) }
     }
     private var filters: some View {
         HStack {
@@ -116,8 +121,7 @@ import SwiftUI
     }
     private var taskTable: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in
-            let rows = TaskPresentation.rows(model.store.list.value ?? [], query: model.query, status: model.status, category:model.categoryFilter,
-                                             sort: model.sort, ascending: model.ascending, now: Int64(context.date.timeIntervalSince1970))
+            let rows = model.taskPageRows(now:Int64(context.date.timeIntervalSince1970))
             let selectionOwner = model.bulk?.viewOwner
             Table(rows, selection: Binding(get: { model.store.selectedID }, set: { model.select($0) })) {
                 if let owner = selectionOwner {
@@ -149,5 +153,49 @@ import SwiftUI
                 }
             }
         }
+    }
+    private var pagination: some View {
+        let state = TaskListPagination(page:model.taskPage,pageSize:model.taskPageSize,totalCount:model.filteredTaskCount)
+        return HStack(spacing:8) {
+            HStack(spacing:6) {
+                Picker(s(.paginationPerPage),selection:Binding(get:{model.taskPageSize},set:{model.setTaskPageSize($0)})) {
+                    ForEach(TaskListPagination.pageSizes,id:\.self) { size in Text(String(size)).tag(size) }
+                }
+                .labelsHidden().frame(width:64).accessibilityLabel(s(.paginationPerPage))
+                Text(s(.paginationPerPage)).font(.caption).foregroundStyle(.secondary)
+                if let range = state.range {
+                    Text(AppStrings.formatted(.paginationRange,language:language,values:["from":String(range.lowerBound),"to":String(range.upperBound),"total":String(state.totalCount)]))
+                        .font(.caption).monospacedDigit().foregroundStyle(.secondary)
+                } else {
+                    Text(s(.paginationEmpty)).font(.caption).foregroundStyle(.secondary)
+                }
+            }
+            Spacer(minLength:8)
+            if state.totalPages > 1 {
+                HStack(spacing:2) {
+                    Button(s(.paginationPrevious),systemImage:"chevron.left") { model.setTaskPage(state.page - 1,totalCount:state.totalCount) }
+                        .labelStyle(.iconOnly).disabled(!state.hasPrevious).accessibilityLabel(s(.paginationPrevious))
+                    ForEach(Array(state.pageTokens.enumerated()),id:\.offset) { entry in
+                        let token = entry.element
+                        switch token {
+                        case .page(let number):
+                            Button { model.setTaskPage(number,totalCount:state.totalCount) } label: {
+                                Text(String(number)).monospacedDigit().frame(minWidth:24,minHeight:22)
+                            }
+                            .buttonStyle(.borderless)
+                            .background(number == state.page ? Color.accentColor.opacity(0.16) : Color.clear,in:RoundedRectangle(cornerRadius:5))
+                            .accessibilityLabel(AppStrings.formatted(.paginationPage,language:language,values:["page":String(number)]))
+                            .accessibilityAddTraits(number == state.page ? .isSelected : [])
+                        case .ellipsis:
+                            Text("…").foregroundStyle(.secondary).accessibilityHidden(true)
+                        }
+                    }
+                    Button(s(.paginationNext),systemImage:"chevron.right") { model.setTaskPage(state.page + 1,totalCount:state.totalCount) }
+                        .labelStyle(.iconOnly).disabled(!state.hasNext).accessibilityLabel(s(.paginationNext))
+                }
+                .controlSize(.small)
+            }
+        }
+        .padding(.vertical,4)
     }
 }

@@ -1758,6 +1758,18 @@
 	<string>Could not connect to the environment</string>
 	<key>native.session.unavailableDetail</key>
 	<string>Try again or check the runtime.</string>
+	<key>pagination.empty</key>
+	<string>0 total</string>
+	<key>pagination.next</key>
+	<string>Next page</string>
+	<key>pagination.page</key>
+	<string>Page {page}</string>
+	<key>pagination.perPage</key>
+	<string>per page</string>
+	<key>pagination.previous</key>
+	<string>Previous page</string>
+	<key>pagination.range</key>
+	<string>{from}–{to} of {total}</string>
 	<key>runtime.ui.aRTEXStarting</key>
 	<string>Starting NetworkPNTR</string>
 	<key>runtime.ui.cloudRelayActive</key>
