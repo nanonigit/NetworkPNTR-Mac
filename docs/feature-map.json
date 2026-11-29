@@ -235,7 +235,8 @@
         "Verify mutations, persistence, cancellation and keyboard access"
       ],
       "evidence": [
-        "Tests/ArtexCoreTests/AgentCatalogTests.swift",
+        "Tests/NetworkPNTRCoreTests/AgentCatalogTests.swift",
+        "Tests/NetworkPNTRMacTests/AgentCatalogViewTests.swift",
         "docs/agents-catalog-verification.md",
         "docs/agent-prompt-details-verification.md",
         "docs/agent-prompt-save-verification.md",
@@ -255,7 +256,7 @@
       "remainingGates": [
         "Markdown preview and full tool-binding UI acceptance",
         "Trigger editor edit-save, delete, English, keyboard, VoiceOver and visual comparison",
-        "Creation, deletion, persistence of other settings, and error recovery",
+        "Verify create/delete persistence and error recovery against the isolated guest and fixed browser",
         "Paired native/browser catalog and editor UI acceptance"
       ]
     },

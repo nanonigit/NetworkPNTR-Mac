@@ -4,14 +4,46 @@
 <dict>
 	<key>agent.catalog.builtin</key>
 	<string>Built-in</string>
+	<key>agent.catalog.cancel</key>
+	<string>Cancel</string>
 	<key>agent.catalog.count</key>
 	<string>{count} total</string>
+	<key>agent.catalog.create</key>
+	<string>Create</string>
+	<key>agent.catalog.createDescription</key>
+	<string>Create a conversational assistant. The key is used as the internal identifier and cannot be changed after creation. The name and description identify the agent.</string>
+	<key>agent.catalog.createFailed</key>
+	<string>Create failed: {message}</string>
+	<key>agent.catalog.createTitle</key>
+	<string>New custom agent</string>
 	<key>agent.catalog.custom</key>
 	<string>Custom</string>
+	<key>agent.catalog.delete</key>
+	<string>Delete</string>
+	<key>agent.catalog.deleteAccessibility</key>
+	<string>Delete custom agent “{name}”</string>
+	<key>agent.catalog.deleteDescription</key>
+	<string>This agent's prompt, variables, exposure scope, triggers, and tool bindings will also be deleted. This action cannot be undone.</string>
+	<key>agent.catalog.deleteFailed</key>
+	<string>Delete failed: {message}</string>
+	<key>agent.catalog.deleteTitle</key>
+	<string>Delete agent “{name}”?</string>
+	<key>agent.catalog.deleted</key>
+	<string>Deleted agent “{name}”</string>
+	<key>agent.catalog.descriptionLabel</key>
+	<string>Description</string>
+	<key>agent.catalog.descriptionPlaceholder</key>
+	<string>Describe in one sentence what this agent does</string>
 	<key>agent.catalog.disabled</key>
 	<string>Disabled</string>
 	<key>agent.catalog.empty</key>
 	<string>(no agents)</string>
+	<key>agent.catalog.keyError</key>
+	<string>Must start with a lowercase letter and use only lowercase letters, digits, and underscores</string>
+	<key>agent.catalog.keyLabel</key>
+	<string>Key</string>
+	<key>agent.catalog.keyPlaceholder</key>
+	<string>e.g., research_helper</string>
 	<key>agent.catalog.listTitle</key>
 	<string>Agent list</string>
 	<key>agent.catalog.loadFailed</key>
@@ -20,14 +52,20 @@
 	<string>Loading agents…</string>
 	<key>agent.catalog.login</key>
 	<string>Sign in to view agents.</string>
+	<key>agent.catalog.nameLabel</key>
+	<string>Name</string>
+	<key>agent.catalog.namePlaceholder</key>
+	<string>e.g., Research helper</string>
+	<key>agent.catalog.new</key>
+	<string>New agent</string>
 	<key>agent.catalog.noDescription</key>
 	<string>(no description)</string>
-	<key>agent.catalog.readOnly</key>
-	<string>View agents, their binding counts, and saved prompts.</string>
 	<key>agent.catalog.refresh</key>
 	<string>Reload agents</string>
 	<key>agent.catalog.skill</key>
 	<string>Skill</string>
+	<key>agent.catalog.subtitle</key>
+	<string>Prompts and settings for built-in agents, and creating and managing custom conversational agents</string>
 	<key>agent.catalog.tools</key>
 	<string>Tools</string>
 	<key>agent.detail.builtIn</key>

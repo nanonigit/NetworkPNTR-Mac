@@ -97,4 +97,71 @@ final class AgentCatalogTests: XCTestCase {
             XCTFail("Expected cancellation")
         } catch is CancellationError {}
     }
+
+    @MainActor func testCreateCustomAgentTrimsFieldsAndValidatesTheReceipt() async throws {
+        let api = ChatTestTransport()
+        try api.enqueue(["key": "custom_writer", "name": "Writer", "description": "Notes",
+                         "builtin": false, "enabled": true])
+
+        let created = try await AgentCatalogService(client: api).createAgent(
+            key: " custom_writer ", name: " Writer ", description: " Notes \n")
+
+        XCTAssertEqual(api.calls.map(\.method), ["POST"])
+        XCTAssertEqual(api.calls.map(\.path), ["/api/agents"])
+        let body = try XCTUnwrap(api.calls[0].body)
+        let payload = try XCTUnwrap(JSONSerialization.jsonObject(with: body) as? [String: String])
+        XCTAssertEqual(payload, ["key": "custom_writer", "name": "Writer", "description": "Notes"])
+        XCTAssertEqual(created.key, "custom_writer")
+        XCTAssertFalse(created.builtin)
+        XCTAssertEqual(created.displayName(language: .english), "Writer")
+    }
+
+    @MainActor func testCreateRejectsInvalidKeyAndBlankNameWithoutDispatching() async throws {
+        let api = ChatTestTransport()
+        let service = AgentCatalogService(client: api)
+        for (key, name) in [("Bad-Key", "Writer"), ("valid_key", " \n ")] {
+            do {
+                _ = try await service.createAgent(key: key, name: name, description: "Notes")
+                XCTFail("Expected invalid input")
+            } catch BackendAPIError.invalidResponse {}
+        }
+        XCTAssertTrue(api.calls.isEmpty)
+    }
+
+    @MainActor func testDeleteRejectsBuiltInsAndRequiresMatchingDeletionReceipt() async throws {
+        let api = ChatTestTransport()
+        try api.enqueue(["agents": [
+            ["key": "worker", "name": "Worker", "builtin": true, "enabled": true],
+            ["key": "custom_writer", "name": "Writer", "builtin": false, "enabled": true]
+        ]])
+        let service = AgentCatalogService(client: api)
+        let agents = try await service.list()
+
+        do {
+            try await service.deleteAgent(agents[0])
+            XCTFail("Expected built-in agent to be protected")
+        } catch BackendAPIError.invalidResponse {}
+
+        try api.enqueue(["deleted": "custom_writer"])
+        try await service.deleteAgent(agents[1])
+        XCTAssertEqual(api.calls.map(\.method), ["GET", "DELETE"])
+        XCTAssertEqual(api.calls.map(\.path), ["/api/agents", "/api/agents/custom_writer"])
+        XCTAssertNil(api.calls[1].body)
+    }
+
+    @MainActor func testDeleteDoesNotAcceptAReceiptForAnotherAgent() async throws {
+        let api = ChatTestTransport()
+        try api.enqueue(["agents": [["key": "custom_writer", "name": "Writer",
+                                     "builtin": false, "enabled": true]]])
+        let service = AgentCatalogService(client: api)
+        let listed = try await service.list()
+        let agent = try XCTUnwrap(listed.first)
+        try api.enqueue(["deleted": "different_agent"])
+
+        do {
+            try await service.deleteAgent(agent)
+            XCTFail("Expected mismatched deletion receipt")
+        } catch BackendAPIError.invalidResponse {}
+        XCTAssertEqual(api.calls.map(\.method), ["GET", "DELETE"])
+    }
 }

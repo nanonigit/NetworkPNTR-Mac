@@ -61,6 +61,8 @@ public struct AgentPromptPreview: Decodable, Sendable {
 @MainActor public final class AgentCatalogService {
     private struct Envelope: Decodable { let agents: [AgentCatalogEntry] }
     private struct PromptPayload: Encodable { let template: String; let note: String? }
+    private struct CreatePayload: Encodable { let key: String; let name: String; let description: String }
+    private struct DeleteReceipt: Decodable { let deleted: String }
 
     private let client: any BackendJSONTransport
 
@@ -73,6 +75,39 @@ public struct AgentPromptPreview: Decodable, Sendable {
             throw BackendAPIError.invalidResponse
         }
         return agents
+    }
+
+    public func createAgent(key: String, name: String, description: String) async throws -> AgentCatalogEntry {
+        let normalizedKey = key.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedName = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        let normalizedDescription = description.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard validKey(normalizedKey), !normalizedName.isEmpty else {
+            throw BackendAPIError.invalidResponse
+        }
+        let body = try BackendJSONCoding.encode(CreatePayload(
+            key: normalizedKey, name: normalizedName, description: normalizedDescription))
+        guard body.count <= 4 * 1024 * 1024 else { throw BackendAPIError.status(413) }
+        try Task.checkCancellation()
+        let response = try await client.send(method: "POST", path: "/api/agents", body: body, bearer: nil)
+        try Task.checkCancellation()
+        guard response.status == 200 else { throw BackendAPIError.status(response.status) }
+        let agent = try BackendJSONCoding.decode(AgentCatalogEntry.self, from: response.body)
+        guard agent.key == normalizedKey, agent.name == normalizedName,
+              agent.description == normalizedDescription, !agent.builtin else {
+            throw BackendAPIError.invalidResponse
+        }
+        return agent
+    }
+
+    public func deleteAgent(_ agent: AgentCatalogEntry) async throws {
+        guard validKey(agent.key), !agent.builtin else { throw BackendAPIError.invalidResponse }
+        try Task.checkCancellation()
+        let response = try await client.send(
+            method: "DELETE", path: try agentPath(agent.key), body: nil, bearer: nil)
+        try Task.checkCancellation()
+        guard response.status == 200 else { throw BackendAPIError.status(response.status) }
+        let receipt = try BackendJSONCoding.decode(DeleteReceipt.self, from: response.body)
+        guard receipt.deleted == agent.key else { throw BackendAPIError.invalidResponse }
     }
 
     public func promptDetails(key: String) async throws -> AgentPromptDetails {
