@@ -372,11 +372,12 @@
         "evidence/logs/heartbeat-catch-up.json",
         "evidence/logs/native-keyboard-clear-focus.json",
         "evidence/logs/native-english-keyboard.json",
-        "evidence/logs/keyboard-browser-comparison.json"
+        "evidence/logs/keyboard-browser-comparison.json",
+        "evidence/logs/history-read-error-comparison.json"
       ],
       "remainingGates": [
         "Compare live burst delivery and reconnect against the fixed browser",
-        "Complete VoiceOver and rendered error comparison"
+        "Verify VoiceOver and compare recent and live log read errors"
       ]
     },
     {

@@ -163,6 +163,29 @@ import XCTest
         } catch BackendAPIError.status(500) {}
     }
 
+    func testHistoryFailureLeavesExistingRowsAndRetriesTheSameBoundary() async throws {
+        let transport = ChatTestTransport()
+        let store = GuestLogStore(service: GuestLogService(client: transport))
+        try transport.enqueue(["items": [row(1, id: 80)], "cursor": 1])
+        await store.refresh()
+        try transport.enqueue(["error": "fixture"], status: 500)
+        await store.loadOlder()
+
+        XCTAssertEqual(store.rows.map(\.dbId), [80])
+        XCTAssertNotNil(store.historyFailure)
+        XCTAssertNil(store.recentFailure)
+        XCTAssertTrue(store.canLoadOlder)
+
+        try transport.enqueue(["items": [row(0, id: 79)], "has_more": false])
+        await store.loadOlder()
+
+        XCTAssertEqual(Array(transport.calls.suffix(2).map(\.path)),
+                       Array(repeating: "/api/logs/history?before=80&limit=200", count: 2))
+        XCTAssertEqual(store.rows.map(\.dbId), [79, 80])
+        XCTAssertNil(store.historyFailure)
+        XCTAssertFalse(store.canLoadOlder)
+    }
+
     func testClearDuringReadDropsLateRowsWithoutReplayingTheirCursor() async throws {
         let transport = ChatTestTransport()
         let store = GuestLogStore(service: GuestLogService(client: transport))
