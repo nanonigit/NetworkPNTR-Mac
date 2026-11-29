@@ -20,7 +20,8 @@ final class TaskReportServiceTests: XCTestCase {
         let api = ChatTestTransport()
         api.replies.append(.init(status: 200, body: Data()))
 
-        XCTAssertEqual(try await TaskReportService(client: api).load(taskID: "7"), "")
+        let text = try await TaskReportService(client: api).load(taskID: "7")
+        XCTAssertEqual(text, "")
     }
 
     @MainActor func testInvalidTaskIDsNeverDispatch() async throws {
