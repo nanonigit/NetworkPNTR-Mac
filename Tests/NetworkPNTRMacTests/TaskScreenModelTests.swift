@@ -148,6 +148,45 @@ final class TaskScreenModelTests: XCTestCase {
         XCTAssertTrue(api.bodies.allSatisfy { $0 == nil })
     }
 
+    @MainActor func testTaskPaginationResetsClampsAndKeepsBulkSelectionAcrossPages() async throws {
+        let api = TaskScreenTransport()
+        let service = TaskService(client: api)
+        let model = TaskScreenModel(store: TaskStore(service: service), bulkService: service)
+        let fixtureURL = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("NetworkPNTRCoreTests/Fixtures/task-contract.json")
+        let root = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: fixtureURL)) as? [String: Any])
+        let row = try XCTUnwrap(root["task"] as? [String: Any])
+        api.response = .init(status: 200, body: try JSONSerialization.data(withJSONObject: ["tasks": [row], "active": ""]))
+        await model.store.refreshList()
+
+        let owner = try XCTUnwrap(model.bulk?.viewOwner)
+        let id = try record().id
+        model.setBulkSelected(id, selected: true, owner: owner)
+        XCTAssertTrue(model.bulk?.selectedIDs.contains(id) == true)
+
+        model.setTaskPage(3, totalCount: 45)
+        XCTAssertEqual(model.taskPage, 3)
+        model.query = "literal"
+        XCTAssertEqual(model.taskPage, 1)
+        XCTAssertTrue(model.bulk?.selectedIDs.contains(id) == true)
+
+        model.setTaskPage(3, totalCount: 45)
+        model.clampTaskPage(totalCount: 25)
+        XCTAssertEqual(model.taskPage, 2)
+        model.status = "running"
+        XCTAssertEqual(model.taskPage, 1)
+
+        model.setTaskPage(2, totalCount: 45)
+        model.setTaskPageSize(50)
+        XCTAssertEqual(model.taskPageSize, 50)
+        XCTAssertEqual(model.taskPage, 1)
+        XCTAssertTrue(model.bulk?.selectedIDs.contains(id) == true)
+
+        model.reset()
+        XCTAssertEqual(model.taskPage, 1)
+        XCTAssertEqual(model.taskPageSize, 20)
+        XCTAssertTrue(model.bulk?.selectedIDs.isEmpty == true)
+    }
+
     @MainActor func testStaleDialogFieldAndToggleBindingsCannotReadOrOverwriteReplacement() async throws {
         let api = TaskScreenTransport(); let model = TaskScreenModel(store: TaskStore(service: TaskService(client: api)))
         XCTAssertTrue(model.beginRename(try record("7"))); model.renameDraft = "A"
