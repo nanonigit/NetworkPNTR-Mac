@@ -16,7 +16,8 @@ let package = Package(
         .executableTarget(name: "NetworkPNTRMCP", dependencies: ["NetworkPNTRCore", .product(name: "MCP", package: "swift-sdk"), .product(name: "Logging", package: "swift-log")]),
         .testTarget(name: "NetworkPNTRMCPTests", dependencies: ["NetworkPNTRMCP", "NetworkPNTRCore"]),
         .testTarget(name: "VMProbeTests", dependencies: ["VMProbe", "NetworkPNTRCore"]),
-        .testTarget(name: "NetworkPNTRMacTests", dependencies: ["NetworkPNTRMac", "NetworkPNTRCore"]),
-        .testTarget(name: "NetworkPNTRCoreTests", dependencies: ["NetworkPNTRCore"], resources: [.copy("Fixtures")])
+        .target(name: "NetworkPNTRTestSupport", path: "Tests/NetworkPNTRTestSupport", exclude: ["Scripts"], resources: [.copy("Fixtures")]),
+        .testTarget(name: "NetworkPNTRMacTests", dependencies: ["NetworkPNTRMac", "NetworkPNTRCore", "NetworkPNTRTestSupport"]),
+        .testTarget(name: "NetworkPNTRCoreTests", dependencies: ["NetworkPNTRCore", "NetworkPNTRTestSupport"], resources: [.copy("Fixtures")])
     ], swiftLanguageModes: [.v6]
 )

@@ -26,6 +26,28 @@ import XCTest
         XCTAssertTrue(transport.calls.allSatisfy { $0.method == "GET" && $0.body == nil })
     }
 
+    func testRecentFailureRemainsVisibleUntilRetryLoadsRows() async throws {
+        let transport = ChatTestTransport()
+        let store = GuestLogStore(service: GuestLogService(client: transport))
+        try transport.enqueue(["error": "private fixture detail"], status: 503)
+
+        await store.refresh()
+
+        XCTAssertFalse(store.hasLoaded)
+        XCTAssertTrue(store.rows.isEmpty)
+        XCTAssertNotNil(store.recentFailure)
+
+        try transport.enqueue(["items": [row(1, id: 10)], "cursor": 1])
+        await store.refresh()
+
+        XCTAssertTrue(store.hasLoaded)
+        XCTAssertEqual(store.rows.map(\.seq), [1])
+        XCTAssertNil(store.recentFailure)
+        XCTAssertEqual(transport.calls.map(\.path), [
+            "/api/logs?since=0&limit=1000", "/api/logs?since=0&limit=1000"
+        ])
+    }
+
     func testLiveBatchesDeduplicateAndRecoverFromLastAcceptedSequence() async throws {
         let transport = ChatTestTransport()
         let store = GuestLogStore(service: GuestLogService(client: transport))

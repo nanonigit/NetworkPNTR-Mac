@@ -415,11 +415,12 @@
         "evidence/logs/native-keyboard-clear-focus.json",
         "evidence/logs/native-english-keyboard.json",
         "evidence/logs/keyboard-browser-comparison.json",
-        "evidence/logs/history-read-error-comparison.json"
+        "evidence/logs/history-read-error-comparison.json",
+        "evidence/logs/browser-live-reconnect-verification.json"
       ],
       "remainingGates": [
-        "Compare live burst delivery and reconnect against the fixed browser",
-        "Verify VoiceOver and compare recent and live log read errors"
+        "Run the signed Mac app and fixed browser against the same live burst through the actual guest VM transport; current view and browser tests use the same synthetic fixture but run separately, and the native view test injects an in-memory transport",
+        "Verify VoiceOver and keyboard interaction in a paired run, and compare rendered recent and live log read errors"
       ]
     },
     {

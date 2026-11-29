@@ -115,6 +115,44 @@ final class GuestLogSSETests: XCTestCase {
         XCTAssertNil(store.recentFailure)
     }
 
+    @MainActor func testFollowShowsStreamFailureThenReconnectsFromRecoveredCursor() async throws {
+        let transport = ChatTestTransport()
+        let store = GuestLogStore(service: GuestLogService(client: transport))
+        try transport.enqueue(["items": [burstRow(1)], "cursor": 1])
+        try transport.enqueue(["items": [burstRow(2)], "cursor": 2])
+
+        var opened: [Int64] = []
+        var sawVisibleFailure = false
+        let follow = Task {
+            await store.follow { since, receive in
+                opened.append(since)
+                if opened.count == 1 {
+                    throw BackendAPIError.status(503)
+                }
+                XCTAssertEqual(since, 2)
+                XCTAssertNil(store.recentFailure, "A successful recent read clears the stream error")
+                sawVisibleFailure = true
+                let keepOpen = try await receive(GuestLogStreamBatch(rows: try entries([3]), hasHeartbeat: false))
+                XCTAssertTrue(keepOpen)
+                throw CancellationError()
+            }
+        }
+
+        for _ in 0..<100 where store.recentFailure == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        XCTAssertNotNil(store.recentFailure, "A live stream failure is surfaced before retry")
+        await follow.value
+
+        XCTAssertTrue(sawVisibleFailure)
+        XCTAssertEqual(opened, [1, 2])
+        XCTAssertEqual(store.rows.map(\.seq), [1, 2, 3])
+        XCTAssertEqual(transport.calls.map(\.path), [
+            "/api/logs?since=0&limit=1000", "/api/logs?since=1&limit=1000"
+        ])
+        XCTAssertNil(store.recentFailure)
+    }
+
     @MainActor private func runClosedPeer(since: Int64, sequences: [Int], receive: @escaping GuestLogBatchReceiver) async throws -> String {
         var descriptors = [Int32](repeating: -1, count: 2)
         guard socketpair(AF_UNIX, SOCK_STREAM, 0, &descriptors) == 0 else { throw POSIXError(.EIO) }
@@ -141,6 +179,11 @@ final class GuestLogSSETests: XCTestCase {
 
     private func burstRow(_ sequence: Int) -> [String: Any] {
         ["seq": sequence, "ts": "fixture", "level": "info", "tag": "fixture", "text": "line \(sequence)"]
+    }
+
+    private func entries(_ sequences: [Int]) throws -> [GuestLogEntry] {
+        try BackendJSONCoding.decode([GuestLogEntry].self, from:
+            JSONSerialization.data(withJSONObject: sequences.map(burstRow)))
     }
 
     func testRequestTargetsOnlyLogsAndUsesHeaderForBearer() throws {

@@ -2,11 +2,50 @@ import Foundation
 import NetworkPNTRCore
 import SwiftUI
 
+enum GuestLogListPresentation: Equatable {
+    case loading
+    case empty
+    case populated
+
+    static func select(hasLoaded: Bool, hasFailure: Bool, rowCount: Int) -> Self {
+        guard rowCount == 0 else { return .populated }
+        return !hasLoaded && !hasFailure ? .loading : .empty
+    }
+}
+
+struct LogTailFollowingState {
+    private(set) var followsLatest = true
+    private var userIsScrolling = false
+
+    mutating func scrollPhaseChanged(to phase: ScrollPhase, isAtLatest: Bool) {
+        switch phase {
+        case .interacting, .decelerating:
+            userIsScrolling = true
+            followsLatest = isAtLatest
+        case .idle where userIsScrolling:
+            userIsScrolling = false
+            followsLatest = isAtLatest
+        default:
+            break
+        }
+    }
+
+    mutating func geometryChanged(isAtLatest: Bool) {
+        if userIsScrolling { followsLatest = isAtLatest }
+    }
+
+    mutating func resetToLatest() {
+        userIsScrolling = false
+        followsLatest = true
+    }
+}
+
 @MainActor struct GuestLogsView: View {
     private enum FilterFocus: Hashable { case keyword, clear }
+    private static let emptyStateAnchor = "guest-logs-empty-state"
 
     @Environment(\.locale) private var locale
-    private let session: AuthenticationSession
+    private let streamLogs: (Int64, @escaping GuestLogBatchReceiver) async throws -> Void
     @State private var store: GuestLogStore
     @State private var keyword = ""
     @FocusState private var filterFocus: FilterFocus?
@@ -14,12 +53,23 @@ import SwiftUI
     @State private var historyRequest: UUID?
     @State private var visibleRow: GuestLogEntry.ID?
     @State private var historyAnchor: GuestLogEntry.ID?
-    @State private var followingLatest = true
+    @State private var tailFollowing = LogTailFollowingState()
 
     init(session: AuthenticationSession) {
-        self.session = session
-        let service = GuestLogService(client: AuthenticatedBackendClient(session: session))
-        _store = State(initialValue: GuestLogStore(service: service))
+        self.init(store: GuestLogStore(service: GuestLogService(client: AuthenticatedBackendClient(session: session))),
+            streamLogs: { since, receive in try await session.streamLogs(since: since, receive: receive) }
+        )
+    }
+
+    init(service: GuestLogService,
+         streamLogs: @escaping (Int64, @escaping GuestLogBatchReceiver) async throws -> Void) {
+        self.init(store: GuestLogStore(service: service), streamLogs: streamLogs)
+    }
+
+    init(store: GuestLogStore,
+         streamLogs: @escaping (Int64, @escaping GuestLogBatchReceiver) async throws -> Void) {
+        self.streamLogs = streamLogs
+        _store = State(initialValue: store)
     }
 
     var body: some View {
@@ -38,6 +88,9 @@ import SwiftUI
                 Button(s(.logsClear)) {
                     if filterFocus == .clear { filterFocus = .keyword }
                     store.clear()
+                    visibleRow = nil
+                    historyAnchor = nil
+                    tailFollowing.resetToLatest()
                 }
                 .focused($filterFocus, equals: .clear)
                 .disabled(store.rows.isEmpty && !store.liveHistoryGap)
@@ -52,14 +105,14 @@ import SwiftUI
             }
             if let failure = store.recentFailure { error(failure) }
             if let failure = store.historyFailure { error(failure) }
-            logList(rows)
+            logContent(rows)
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         }
         .navigationTitle(s(.logs))
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .padding()
         .task {
-            await store.follow { since, receive in
-                try await session.streamLogs(since: since, receive: receive)
-            }
+            await store.follow(streamLogs)
         }
         .task(id: historyRequest) {
             guard historyRequest != nil else { return }
@@ -69,21 +122,41 @@ import SwiftUI
         }
     }
 
+    @ViewBuilder private func logContent(_ rows: [GuestLogEntry]) -> some View {
+        switch GuestLogListPresentation.select(
+            hasLoaded: store.hasLoaded,
+            hasFailure: store.recentFailure != nil,
+            rowCount: rows.count
+        ) {
+        case .empty:
+            emptyLogState
+        case .loading, .populated:
+            logList(rows)
+        }
+    }
+
+    private var emptyLogState: some View {
+        VStack(alignment: .center, spacing: 8) {
+            if store.canLoadOlder { loadOlderButton.frame(maxWidth: .infinity, alignment: .center) }
+            Text(s(.logsEmpty))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity)
+                .multilineTextAlignment(.center)
+                .padding(.vertical, 40)
+                .accessibilityIdentifier(Self.emptyStateAnchor)
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(12)
+        .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
+    }
+
     private func logList(_ rows: [GuestLogEntry]) -> some View {
         ScrollViewReader { proxy in
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 6) {
-                    if store.canLoadOlder {
-                        Button(s(.logsOlder)) {
-                            historyAnchor = visibleRow
-                            historyRequest = UUID()
-                        }
-                        .disabled(store.isLoadingHistory || store.isRefreshing)
-                    }
+                    if store.canLoadOlder { loadOlderButton }
                     if !store.hasLoaded && store.recentFailure == nil {
                         ProgressView().frame(maxWidth: .infinity).padding()
-                    } else if rows.isEmpty {
-                        Text(s(.logsEmpty)).foregroundStyle(.secondary).padding()
                     }
                     ForEach(rows) { entry in logRow(entry).id(entry.id) }
                 }
@@ -92,15 +165,35 @@ import SwiftUI
             }
             .scrollPosition(id: $visibleRow, anchor: .top)
             .onScrollGeometryChange(for: Bool.self) { geometry in
-                geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
+                isAtLatest(geometry)
             } action: { _, value in
-                followingLatest = value
+                tailFollowing.geometryChanged(isAtLatest: value)
             }
-            .onChange(of: rows.last?.id) { _, last in
-                if let last, followingLatest && !store.paused { proxy.scrollTo(last, anchor: .bottom) }
+            .onScrollPhaseChange { _, phase, context in
+                tailFollowing.scrollPhaseChanged(to: phase, isAtLatest: isAtLatest(context.geometry))
+            }
+            .onAppear {
+                guard let latest = rows.last, tailFollowing.followsLatest, !store.paused else { return }
+                proxy.scrollTo(latest.id, anchor: .bottom)
+            }
+            .onChange(of: rows.last?.id) { _, latest in
+                guard let latest, tailFollowing.followsLatest, !store.paused else { return }
+                proxy.scrollTo(latest, anchor: .bottom)
             }
             .background(.background.secondary, in: RoundedRectangle(cornerRadius: 8))
         }
+    }
+
+    private var loadOlderButton: some View {
+        Button(s(.logsOlder)) {
+            historyAnchor = visibleRow
+            historyRequest = UUID()
+        }
+        .disabled(store.isLoadingHistory || store.isRefreshing)
+    }
+
+    private func isAtLatest(_ geometry: ScrollGeometry) -> Bool {
+        geometry.contentOffset.y + geometry.containerSize.height >= geometry.contentSize.height - 40
     }
 
     private func logRow(_ entry: GuestLogEntry) -> some View {

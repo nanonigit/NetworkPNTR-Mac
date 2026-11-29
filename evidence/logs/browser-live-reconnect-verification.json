@@ -1,0 +1,149 @@
+{
+  "date": "2026-11-30",
+  "browserSourceCommit": "e75ae371ad777ffd1eecdd28d2781a6519b05591",
+  "browserPackageLockSHA256": "585138814a6e27841c19526e4cff61b222a10a8c3f11d005f9378f24956067e7",
+  "browserDependencyNote": "The pinned source archive was used and its package-lock hash matched the commit. The installed node_modules directory was reused from the adjacent checkout, so installed-package integrity was not independently checked.",
+  "fixture": {
+    "syntheticOnly": true,
+    "sharedMacBrowserFixture": "Tests/NetworkPNTRTestSupport/Fixtures/log-live-burst.json",
+    "browserAddress": "http://127.0.0.1:8792",
+    "apiListener": "127.0.0.1:8791",
+    "route": "/system/logs",
+    "sequences": {
+      "first": 1,
+      "snapshotLast": 1000,
+      "recoveredLast": 1200,
+      "liveAfterReconnect": 1201
+    }
+  },
+  "browserObserved": {
+    "eventSourceLastEventIDs": [
+      0,
+      1000,
+      1200
+    ],
+    "renderedRows": 1201,
+    "firstRenderedSequence": 1,
+    "lastRenderedSequence": 1201,
+    "warningCount": 400,
+    "errorCount": 400,
+    "reconnectAfterFixture": "The first three EventSource request cursors were captured; later 204 polling was not part of this comparison.",
+    "consoleErrorsOnCleanRun": 0,
+    "tailFollowingAfterBurst": {
+      "scrollTop": 23148,
+      "clientHeight": 509,
+      "scrollHeight": 28240,
+      "bottomGap": 4583,
+      "observation": "The pinned browser rendered the full burst but remained several screens above the newest row."
+    }
+  },
+  "nativeCoreTests": {
+    "command": "swift test --disable-automatic-resolution --filter 'GuestLog(Service|SSE)Tests'",
+    "passed": 18,
+    "failed": 0
+  },
+  "nativeViewTests": {
+    "command": "swift test --disable-automatic-resolution --filter GuestLogsViewTests",
+    "passed": 5,
+    "failed": 0,
+    "rowsAfterReconnect": 1201,
+    "warningCount": 400,
+    "errorCount": 400,
+    "streamCursors": [
+      1000,
+      1200
+    ],
+    "tailFollowingAfterBurst": {
+      "lastVisibleSequence": 1201,
+      "assertedBottomGapBelow": 40,
+      "observation": "Content growth alone no longer cancels following; user scroll phases decide whether the screen follows new rows, and Clear resets the view to the live edge."
+    },
+    "transportScope": "The view test injects an in-memory backend and stream closure. It does not exercise the signed app's production VM transport."
+  },
+  "nativeEmptySearchState": {
+    "browserCopy": {
+      "sourceCommit": "e75ae371ad777ffd1eecdd28d2781a6519b05591",
+      "translationKey": "logsPage.empty",
+      "japanese": "ログがありません。",
+      "english": "No logs."
+    },
+    "implementation": {
+      "emptyStateOutsideScrollView": true,
+      "loadOlderRetainedWhenAvailable": true,
+      "presentationTests": 1,
+      "copyTests": 1,
+      "renderTests": 1,
+      "localizationCheckPassed": true
+    },
+    "testWindowScreenshotAfterBaselineAlignment": {
+      "captured": true,
+      "path": "/tmp/networkpntr-empty-final/empty-state-ja.png",
+      "visuallyInspected": true,
+      "observation": "The Logs title, filter controls, counts and centered Japanese empty label are visible. NSHostingView control styling is not production UI-parity evidence."
+    },
+    "nativeUIObservation": {
+      "temporaryAdHocSignedDebugCopy": true,
+      "isolatedTwoVCPUVM": true,
+      "noLLMProfiles": true,
+      "searchQuery": "no-match-empty-state-fixture",
+      "emptyStateVisible": true,
+      "observedJapaneseCopyBeforeBaselineAlignment": "一致するログはありません",
+      "vmStoppedNormally": true,
+      "temporaryKeychainItemRemoved": true,
+      "temporaryKeychainSessionRestoredAfterRestart": true
+    },
+    "finalCopyGuestScreenshotAfterBaselineAlignment": false,
+    "finalCopyGuestRerunFailure": "The disposable guest encountered a kernel fault before screen capture."
+  },
+  "baselineCorrection": {
+    "withdrawnReport": "browser-settings and /system/mcp CDP health display",
+    "mistakenSource": "Dirty artex-local/source at adce0918 plus uncommitted changes",
+    "confirmedSourceCommit": "e75ae371ad777ffd1eecdd28d2781a6519b05591",
+    "navigationFeatureCount": 21,
+    "browserSettingsPresent": false,
+    "systemMcpCDPHealthPresent": false,
+    "catalogChanged": false,
+    "featureRouteStatusDrift": false,
+    "automaticLocalSessionAlternatives": ["/", "/login", "/setup"],
+    "commandsRemainingGate": "VoiceOver"
+  },
+  "pairedNativeBrowserProductionCheckCompleted": false,
+  "remaining": [
+    "Run the signed Mac app and fixed browser against the same live burst over the actual guest VM transport",
+    "Verify VoiceOver and keyboard interaction in a paired run",
+    "Compare rendered recent and live log read errors",
+    "Capture the final baseline-aligned empty-state copy in a stable disposable guest"
+  ],
+  "notes": [
+    "The browser source was taken from the exact pinned Git commit, not from a dirty working tree.",
+    "The user's withdrawn browser-settings report came from a dirty source tree; no catalog feature was added.",
+    "Both browser and native view tests read the same synthetic 1,201-row fixture, but ran separately.",
+    "The native app follows the newest row through this burst; the pinned browser remained several screens above it in this run. The native behavior improves this observed high-volume edge case.",
+    "The native screenshot came from an NSHostingView test window. Its control styling is not accepted as production visual-parity evidence.",
+    "A log-history-specific disposable run failed before native-review-ready because the stream did not produce rows and a heartbeat before VM restart; it was stopped from the app's VM screen and is not counted as acceptance.",
+    "The final-copy guest retry failed with a guest kernel fault before UI capture. A separate empty fixture screen test then captured and visually inspected the baseline-aligned copy, but does not replace the open production VM screenshot gate."
+  ],
+  "macSourceRevision": {
+    "baseCommit": "15c58e95e4a51f21a8529b86d2f0ec5396c9e7fb",
+    "workingTree": "dirty",
+    "logsScopeSHA256": "58647fe61e102bef187e089974258a41a2a0cb51f951270b058f4ed9b33b2900",
+    "logsScopeDigestMethod": "SHA-256 over each listed path sorted lexically, followed by NUL, file bytes, and NUL.",
+    "scopePaths": [
+      "Package.swift",
+      "Sources/NetworkPNTRCore/Resources/feature-map.json",
+      "Sources/NetworkPNTRCore/Resources/en.lproj/Localizable.strings",
+      "Sources/NetworkPNTRCore/Resources/ja.lproj/Localizable.strings",
+      "Sources/NetworkPNTRCore/Resources/Localizable.xcstrings",
+      "Sources/NetworkPNTRMac/GuestLogsView.swift",
+      "Tests/NetworkPNTRCoreTests/GuestLogSSETests.swift",
+      "Tests/NetworkPNTRCoreTests/GuestLogServiceTests.swift",
+      "docs/feature-map.json",
+      "docs/tasks.ja.md",
+      "docs/tasks.md",
+      "Tests/NetworkPNTRMacTests/GuestLogsViewTests.swift",
+      "Tests/NetworkPNTRTestSupport/LogBurstFixture.swift",
+      "Tests/NetworkPNTRTestSupport/Fixtures/log-live-burst.json",
+      "Tests/NetworkPNTRTestSupport/Scripts/browser_log_fixture_server.py"
+    ]
+  }
+}

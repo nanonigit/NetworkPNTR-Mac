@@ -1603,7 +1603,7 @@
 	<key>logs.ui.clear</key>
 	<string>表示をクリア</string>
 	<key>logs.ui.empty</key>
-	<string>一致するログはありません</string>
+	<string>ログがありません。</string>
 	<key>logs.ui.error</key>
 	<string>エラー</string>
 	<key>logs.ui.errorCount</key>

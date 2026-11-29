@@ -1603,7 +1603,7 @@
 	<key>logs.ui.clear</key>
 	<string>Clear display</string>
 	<key>logs.ui.empty</key>
-	<string>No matching logs</string>
+	<string>No logs.</string>
 	<key>logs.ui.error</key>
 	<string>Error</string>
 	<key>logs.ui.errorCount</key>

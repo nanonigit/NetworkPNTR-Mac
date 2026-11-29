@@ -1,0 +1,10 @@
+{
+  "firstSequence": 1,
+  "snapshotLastSequence": 1000,
+  "recoveredLastSequence": 1200,
+  "liveSequence": 1201,
+  "timestamp": "2026-11-30T00:00:00Z",
+  "levels": ["info", "warn", "error"],
+  "tag": "fixture",
+  "textPrefix": "live burst row "
+}

@@ -6374,13 +6374,13 @@
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "No matching logs"
+            "value": "No logs."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一致するログはありません"
+            "value": "ログがありません。"
           }
         }
       }
