@@ -55,11 +55,14 @@
       ],
       "evidence": [
         "Sources/NetworkPNTRMac/TasksView.swift",
-        "Sources/NetworkPNTRMac/TaskDetailView.swift"
+        "Sources/NetworkPNTRMac/TaskDetailView.swift",
+        "Sources/NetworkPNTRCore/TaskConcurrencySettingsService.swift",
+        "Sources/NetworkPNTRMac/TaskConcurrencySettingsWorkspace.swift",
+        "Sources/NetworkPNTRMac/TaskConcurrencySettingsView.swift"
       ],
       "remainingGates": [
-        "Add task-list pagination and compare page controls and empty/end states with the pinned browser",
-        "Add the concurrency settings dialog and compare saved parallelism settings",
+        "Compare page controls, empty/end states, keyboard and VoiceOver with the pinned browser",
+        "Compare the concurrency dialog, persisted settings and scheduler effects with the pinned browser using a disposable signed app and guest",
         "Implement the /function/tasks/detail page with its ten tabs and TaskLLMControl",
         "Compare detail-tab loading, error, keyboard and accessibility behavior against the pinned browser"
       ]

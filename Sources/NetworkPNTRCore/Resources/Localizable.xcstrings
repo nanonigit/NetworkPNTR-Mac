@@ -21660,6 +21660,108 @@
           }
         }
       }
+    },
+    "task.concurrency.accessibility": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Task concurrency settings" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの同時実行設定" } }
+      }
+    },
+    "task.concurrency.trigger": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Concurrency settings" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同時実行設定" } }
+      }
+    },
+    "task.concurrency.title": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Task concurrency limit" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの同時実行制限" } }
+      }
+    },
+    "task.concurrency.description": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Limit how many tasks run at the same time. When the limit is reached, new tasks are queued in creation order and start automatically as slots become free." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同時に実行するタスク数を制限します。上限に達すると新しいタスクは作成順にキューへ入り、空きができると自動的に開始されます。" } }
+      }
+    },
+    "task.concurrency.enabled": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enable task concurrency limit" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの同時実行制限を有効にする" } }
+      }
+    },
+    "task.concurrency.defaultOff": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Off by default" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "デフォルトはオフ" } }
+      }
+    },
+    "task.concurrency.limit": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Concurrency limit" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同時実行の上限" } }
+      }
+    },
+    "task.concurrency.cancel": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Cancel" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "キャンセル" } }
+      }
+    },
+    "task.concurrency.save": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存" } }
+      }
+    },
+    "task.concurrency.loading": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading concurrency settings…" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同時実行設定を読み込み中…" } }
+      }
+    },
+    "task.concurrency.loadFailed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not load task concurrency settings. Try again." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同時実行設定を読み込めませんでした。再試行してください。" } }
+      }
+    },
+    "task.concurrency.saveFailed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The save could not be confirmed. Reload settings before trying again." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存を確認できませんでした。再度変更する前に設定を読み直してください。" } }
+      }
+    },
+    "task.concurrency.invalidLimit": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Enter a whole number greater than zero." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "1以上の整数を入力してください。" } }
+      }
+    },
+    "task.concurrency.retry": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Try again" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "再試行" } }
+      }
+    },
+    "task.concurrency.reload": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Reload settings" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を再読込" } }
+      }
+    },
+    "task.concurrency.enabledToast": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Concurrency limit on. Up to {count} tasks run at the same time" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "同時実行制限をオンにしました。最大 {count} 件のタスクを同時に実行します" } }
+      }
+    },
+    "task.concurrency.disabledToast": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Task concurrency limit turned off" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの同時実行制限をオフにしました" } }
+      }
     }
   },
   "version": "1.0"

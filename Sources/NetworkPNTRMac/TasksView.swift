@@ -2,9 +2,16 @@ import NetworkPNTRCore
 import SwiftUI
 
 @MainActor struct TasksView: View {
+    private struct ConcurrencyNotice: Identifiable {
+        let id = UUID()
+        let settings: TaskConcurrencySettings
+    }
+
     let model: TaskScreenModel
     @Binding var requestedID: String?
     @Environment(\.locale) private var locale
+    @State private var isConcurrencySettingsPresented = false
+    @State private var concurrencyNotice: ConcurrencyNotice?
     private var language: AppLanguage { .preferred(in: [locale.identifier]) }
     private func s(_ key: AppStringKey) -> String { AppStrings.text(key, language: language) }
     var body: some View {
@@ -19,6 +26,13 @@ import SwiftUI
             HStack {
                 Text(s(.taskUITitle)).font(.largeTitle.bold())
                 Spacer()
+                if model.concurrencySettingsService != nil {
+                    Button(s(.taskConcurrencyTrigger), systemImage: "slider.horizontal.3") {
+                        isConcurrencySettingsPresented = true
+                    }
+                    .accessibilityLabel(s(.taskConcurrencyAccessibility))
+                    .accessibilityIdentifier("task-concurrency-settings")
+                }
                 if model.categories != nil {
                     Button(s(.taskCategoryUIManage),systemImage:"tag") { _ = model.beginCategories() }.disabled(model.busy || model.dialog != nil || model.creation?.context != nil)
                 }
@@ -76,6 +90,30 @@ import SwiftUI
         .sheet(item:model.bulk.map { TaskBulkBindings.presentation(model:$0,contextID:bulkID) } ?? .constant(nil)) { owner in
             if let bulk = model.bulk { TaskBulkView(model:bulk,contextID:owner.id) }
         }
+        .sheet(isPresented: $isConcurrencySettingsPresented) {
+            if let service = model.concurrencySettingsService {
+                TaskConcurrencySettingsView(service: service) { settings in
+                    withAnimation { concurrencyNotice = ConcurrencyNotice(settings: settings) }
+                }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            if let notice = concurrencyNotice {
+                Label(concurrencyFeedback(notice.settings), systemImage: "checkmark.circle.fill")
+                    .padding(.horizontal, 14)
+                    .padding(.vertical, 10)
+                    .background(.background.secondary, in: Capsule())
+                    .overlay(Capsule().stroke(Color.primary.opacity(0.08)))
+                    .padding(16)
+                    .accessibilityIdentifier("task-concurrency-success")
+                    .transition(.move(edge: .top).combined(with: .opacity))
+                    .task(id: notice.id) {
+                        do { try await Task.sleep(for: .seconds(3)) } catch { return }
+                        guard concurrencyNotice?.id == notice.id else { return }
+                        withAnimation { concurrencyNotice = nil }
+                    }
+            }
+        }
         .alert(s(.taskBulkUnlockTitle),isPresented:Binding(get:{model.bulk?.acknowledgement != nil},set:{if !$0, let ackID { model.bulk?.resolveAcknowledgement(id:ackID,accept:false) }})) {
             Button(s(.taskUICancel),role:.cancel) { if let ackID { model.bulk?.resolveAcknowledgement(id:ackID,accept:false) } }
             Button(s(.taskBulkConfirm)) { if let ackID { model.bulk?.resolveAcknowledgement(id:ackID,accept:true) } }
@@ -118,6 +156,12 @@ import SwiftUI
             Button(model.ascending ? s(.taskUIAscending) : s(.taskUIDescending), systemImage: model.ascending ? "arrow.up" : "arrow.down") { model.ascending.toggle() }
                 .labelStyle(.iconOnly).help(model.ascending ? s(.taskUIAscending) : s(.taskUIDescending))
         }
+    }
+    private func concurrencyFeedback(_ settings: TaskConcurrencySettings) -> String {
+        if settings.enabled {
+            return AppStrings.formatted(.taskConcurrencyEnabledToast, language: language, values: ["count": String(settings.limit)])
+        }
+        return s(.taskConcurrencyDisabledToast)
     }
     private var taskTable: some View {
         TimelineView(.periodic(from: .now, by: 1)) { context in

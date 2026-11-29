@@ -2169,6 +2169,40 @@ Archive IDs: {archives}</string>
 	<string>Task categories</string>
 	<key>task.categoryUI.unknown</key>
 	<string>The server result is unknown. Check the list before starting a new operation. This request will not be retried automatically.</string>
+	<key>task.concurrency.accessibility</key>
+	<string>Task concurrency settings</string>
+	<key>task.concurrency.cancel</key>
+	<string>Cancel</string>
+	<key>task.concurrency.defaultOff</key>
+	<string>Off by default</string>
+	<key>task.concurrency.description</key>
+	<string>Limit how many tasks run at the same time. When the limit is reached, new tasks are queued in creation order and start automatically as slots become free.</string>
+	<key>task.concurrency.disabledToast</key>
+	<string>Task concurrency limit turned off</string>
+	<key>task.concurrency.enabled</key>
+	<string>Enable task concurrency limit</string>
+	<key>task.concurrency.enabledToast</key>
+	<string>Concurrency limit on. Up to {count} tasks run at the same time</string>
+	<key>task.concurrency.invalidLimit</key>
+	<string>Enter a whole number greater than zero.</string>
+	<key>task.concurrency.limit</key>
+	<string>Concurrency limit</string>
+	<key>task.concurrency.loadFailed</key>
+	<string>Could not load task concurrency settings. Try again.</string>
+	<key>task.concurrency.loading</key>
+	<string>Loading concurrency settings…</string>
+	<key>task.concurrency.reload</key>
+	<string>Reload settings</string>
+	<key>task.concurrency.retry</key>
+	<string>Try again</string>
+	<key>task.concurrency.save</key>
+	<string>Save</string>
+	<key>task.concurrency.saveFailed</key>
+	<string>The save could not be confirmed. Reload settings before trying again.</string>
+	<key>task.concurrency.title</key>
+	<string>Task concurrency limit</string>
+	<key>task.concurrency.trigger</key>
+	<string>Concurrency settings</string>
 	<key>task.create.addRule</key>
 	<string>Add rule</string>
 	<key>task.create.advanced</key>

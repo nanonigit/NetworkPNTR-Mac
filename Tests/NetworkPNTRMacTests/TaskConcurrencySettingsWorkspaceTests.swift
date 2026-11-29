@@ -64,16 +64,21 @@ final class TaskConcurrencySettingsWorkspaceTests: XCTestCase {
         try api.enqueue(["task_concurrency_enabled": false, "task_concurrency_limit": 5])
         let workspace = TaskConcurrencySettingsWorkspace(service: TaskConcurrencySettingsService(client: api))
         await workspace.load()
-        workspace.enabled = true
+        workspace.setEnabled(true)
 
         for invalid in ["", "0", "-2", "2.5", "abc"] {
-            workspace.limitDraft = invalid
+            workspace.setLimitDraft(invalid)
             XCTAssertFalse(workspace.canSave, "Accepted invalid value: \(invalid)")
             let rejected = await workspace.save()
             XCTAssertNil(rejected)
         }
         XCTAssertTrue(workspace.hasValidationError)
         XCTAssertEqual(api.calls.map(\.method), ["GET"])
+
+        workspace.setEnabled(false)
+        XCTAssertEqual(workspace.limitDraft, "5")
+        XCTAssertFalse(workspace.hasValidationError)
+        XCTAssertTrue(workspace.canSave)
     }
 
     @MainActor func testFailedSaveKeepsDraftAndRequiresExplicitReloadBeforeRetry() async throws {
@@ -83,8 +88,8 @@ final class TaskConcurrencySettingsWorkspaceTests: XCTestCase {
         try api.enqueue(["task_concurrency_enabled": true, "task_concurrency_limit": 9])
         let workspace = TaskConcurrencySettingsWorkspace(service: TaskConcurrencySettingsService(client: api))
         await workspace.load()
-        workspace.enabled = true
-        workspace.limitDraft = "9"
+        workspace.setEnabled(true)
+        workspace.setLimitDraft("9")
 
         let failedSave = await workspace.save()
         XCTAssertNil(failedSave)
