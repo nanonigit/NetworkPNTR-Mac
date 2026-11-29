@@ -66,6 +66,9 @@ struct ChatTranscriptView: View {
             if event.kind == "user", let owner = store.selectedID {
                 ChatUserMessageView(workspace: workspace, conversationID: owner, activity: event)
                     .id(ChatUserBodyKey(conversationID: owner, activity: event))
+            } else if ["result", "text"].contains(event.kind), let owner = store.selectedID {
+                ChatAssistantAnswerView(workspace: workspace, conversationID: owner, activity: event)
+                    .id(ChatAssistantAnswerKey(conversationID: owner, activity: event))
             } else {
                 Text((try? AttributedString(markdown: event.summary, options: .init(interpretedSyntax: .inlineOnlyPreservingWhitespace))) ?? AttributedString(event.summary))
                     .textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading)

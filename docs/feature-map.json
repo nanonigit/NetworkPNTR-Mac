@@ -25,6 +25,20 @@
         "Compare equivalent fixture data and visible controls",
         "Compare success, empty, validation and server-error states",
         "Verify mutations, persistence, cancellation and keyboard access"
+      ],
+      "evidence": [
+        "Tests/NetworkPNTRCoreTests/ChatAssistantAnswerStoreTests.swift",
+        "Tests/NetworkPNTRMacTests/ChatMarkdownRenderingTests.swift",
+        "docs/chat-markdown-design.md",
+        "docs/chat-markdown-design.ja.md"
+      ],
+      "remainingGates": [
+        "Compare full assistant Markdown answers in both locales with the pinned browser using the same fixture, including detail fallback, error text, and rendered layout",
+        "Review the native external-image filtering against browser behavior and record the intentional security difference or safe equivalent",
+        "Implement /btw side questions with SSE",
+        "Pair tool_use and tool_result transcript events by tool_use_id",
+        "Render inline Allow/Deny approval cards in the transcript",
+        "Add the TodoPopover transcript interaction"
       ]
     },
     {
@@ -38,6 +52,16 @@
         "Compare equivalent fixture data and visible controls",
         "Compare success, empty, validation and server-error states",
         "Verify mutations, persistence, cancellation and keyboard access"
+      ],
+      "evidence": [
+        "Sources/NetworkPNTRMac/TasksView.swift",
+        "Sources/NetworkPNTRMac/TaskDetailView.swift"
+      ],
+      "remainingGates": [
+        "Add task-list pagination and compare page controls and empty/end states with the pinned browser",
+        "Add the concurrency settings dialog and compare saved parallelism settings",
+        "Implement the /function/tasks/detail page with its ten tabs and TaskLLMControl",
+        "Compare detail-tab loading, error, keyboard and accessibility behavior against the pinned browser"
       ]
     },
     {
@@ -51,6 +75,18 @@
         "Compare equivalent fixture data and visible controls",
         "Compare success, empty, validation and server-error states",
         "Verify mutations, persistence, cancellation and keyboard access"
+      ],
+      "evidence": [
+        "Sources/NetworkPNTRMac/FindingDetailPanel.swift",
+        "Sources/NetworkPNTRMac/FindingsView.swift"
+      ],
+      "remainingGates": [
+        "Implement finding export and compare file contents and save behavior",
+        "Add the Retest panel and execute/retest workflow",
+        "Add the Deepen action",
+        "Add the Lineage attack-graph tab",
+        "Render saved reports as Markdown and add copy behavior",
+        "Compare these actions, loading/errors and persistence with the pinned browser"
       ]
     },
     {
