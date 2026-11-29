@@ -45,7 +45,7 @@ final class TaskDetailRouteStateTests: XCTestCase {
         XCTAssertEqual(state.selectedTab, .sessions)
     }
 
-    @MainActor func testSessionOrRuntimeReplacementRejectsCapturedRead() throws {
+    @MainActor func testSessionOrRuntimeReplacementInvalidatesRouteAndCapturedRead() throws {
         let state = TaskDetailRouteState()
         let session = UUID(), runtime = UUID()
         let owner = try state.open(taskID: "7", sessionGeneration: session, runtimeGeneration: runtime)
@@ -53,8 +53,15 @@ final class TaskDetailRouteStateTests: XCTestCase {
 
         XCTAssertFalse(state.accepts(read, sessionGeneration: UUID(), runtimeGeneration: runtime))
         XCTAssertFalse(state.accepts(read, sessionGeneration: session, runtimeGeneration: UUID()))
-        state.invalidate()
+        XCTAssertTrue(state.reconcileLifecycle(sessionGeneration: session, runtimeGeneration: runtime))
+        XCTAssertFalse(state.reconcileLifecycle(sessionGeneration: UUID(), runtimeGeneration: runtime))
         XCTAssertFalse(state.accepts(read, sessionGeneration: session, runtimeGeneration: runtime))
+        XCTAssertNil(state.owner)
+
+        let replacement = try state.open(taskID: "7", sessionGeneration: session, runtimeGeneration: runtime)
+        let replacementRead = try XCTUnwrap(state.captureRead(for: replacement))
+        XCTAssertFalse(state.reconcileLifecycle(sessionGeneration: session, runtimeGeneration: UUID()))
+        XCTAssertFalse(state.accepts(replacementRead, sessionGeneration: session, runtimeGeneration: runtime))
         XCTAssertNil(state.owner)
     }
 
@@ -66,6 +73,11 @@ final class TaskDetailRouteStateTests: XCTestCase {
 
         XCTAssertTrue(state.cancelRead(owner: owner))
         XCTAssertFalse(state.accepts(first, sessionGeneration: session, runtimeGeneration: runtime))
+        XCTAssertNil(state.captureRead(for: owner))
+        XCTAssertTrue(state.retryRead(owner: owner))
+        let retried = try XCTUnwrap(state.captureRead(for: owner))
+        XCTAssertNotEqual(retried.generation, first.generation)
+        XCTAssertTrue(state.accepts(retried, sessionGeneration: session, runtimeGeneration: runtime))
         XCTAssertTrue(state.close(owner: owner))
         XCTAssertNil(state.owner)
         XCTAssertNil(state.captureRead(for: owner))

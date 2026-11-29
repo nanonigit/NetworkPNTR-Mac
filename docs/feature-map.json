@@ -58,9 +58,11 @@
         "Sources/NetworkPNTRMac/TaskDetailView.swift",
         "Sources/NetworkPNTRCore/TaskConcurrencySettingsService.swift",
         "Sources/NetworkPNTRCore/TaskLLMService.swift",
+        "Sources/NetworkPNTRCore/TaskDetailRouteState.swift",
         "Sources/NetworkPNTRMac/TaskConcurrencySettingsWorkspace.swift",
         "Sources/NetworkPNTRMac/TaskConcurrencySettingsView.swift",
-        "Tests/NetworkPNTRCoreTests/TaskLLMServiceTests.swift"
+        "Tests/NetworkPNTRCoreTests/TaskLLMServiceTests.swift",
+        "Tests/NetworkPNTRCoreTests/TaskDetailRouteStateTests.swift"
       ],
       "remainingGates": [
         "Compare page controls, empty/end states, keyboard and VoiceOver with the pinned browser",
