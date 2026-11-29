@@ -79,9 +79,9 @@
         "Verify literal input/output inspection, cancellation and keyboard access"
       ],
       "evidence": [
-        "Tests/ArtexCoreTests/ToolRunServiceTests.swift",
-        "Tests/ArtexCoreTests/ToolRunStoreTests.swift",
-        "Tests/ArtexMacTests/ToolRunPresentationTests.swift",
+        "Tests/NetworkPNTRCoreTests/ToolRunServiceTests.swift",
+        "Tests/NetworkPNTRCoreTests/ToolRunStoreTests.swift",
+        "Tests/NetworkPNTRMacTests/ToolRunPresentationTests.swift",
         "evidence/tool-runs/pinned-browser-api.json",
         "evidence/tool-runs/native-api-comparison.json",
         "evidence/tool-runs/pinned-browser-ui.json",
@@ -93,7 +93,9 @@
         "evidence/tool-runs/native-transport-cancellation.json",
         "evidence/tool-runs/native-screen-departure.json"
       ],
-      "remainingGates": []
+      "remainingGates": [
+        "Verify VoiceOver navigation in the tool run list, detail and summary"
+      ]
     },
     {
       "id": "llm-records",
@@ -398,43 +400,46 @@
     {
       "route": "/login",
       "source": "web/src/app/(auth)/login/page.tsx",
-      "status": "pending",
-      "required": true
+      "status": "native_alternative",
+      "required": true,
+      "nativeNote": "The Mac establishes a guest session automatically. The manual Account screen is available in diagnostic mode."
     },
     {
       "route": "/setup",
       "source": "web/src/app/(auth)/setup/page.tsx",
-      "status": "pending",
-      "required": true
+      "status": "native_alternative",
+      "required": true,
+      "nativeNote": "The Mac provisions the isolated guest and initializes its local session automatically."
     },
     {
       "route": "/",
       "source": "web/src/app/(external)/page.tsx",
-      "status": "pending",
-      "required": true
+      "status": "native_alternative",
+      "required": true,
+      "nativeNote": "The browser redirects to Tasks. The Mac starts on Dashboard after automatic local authentication."
     },
     {
       "route": "/chat",
       "source": "web/src/app/(main)/chat/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
       "route": "/dashboard",
       "source": "web/src/app/(main)/dashboard/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
       "route": "/function/assets",
       "source": "web/src/app/(main)/function/assets/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
       "route": "/function/commands",
       "source": "web/src/app/(main)/function/commands/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
@@ -446,13 +451,13 @@
     {
       "route": "/function/findings",
       "source": "web/src/app/(main)/function/findings/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
       "route": "/function/llm-records",
       "source": "web/src/app/(main)/function/llm-records/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
@@ -470,13 +475,13 @@
     {
       "route": "/function/tasks",
       "source": "web/src/app/(main)/function/tasks/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
       "route": "/function/traffic",
       "source": "web/src/app/(main)/function/traffic/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
@@ -494,7 +499,7 @@
     {
       "route": "/system/agents",
       "source": "web/src/app/(main)/system/agents/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
@@ -518,13 +523,13 @@
     {
       "route": "/system/llm",
       "source": "web/src/app/(main)/system/llm/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
       "route": "/system/logs",
       "source": "web/src/app/(main)/system/logs/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {

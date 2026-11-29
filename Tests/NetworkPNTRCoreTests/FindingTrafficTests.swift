@@ -16,6 +16,10 @@ import XCTest
     }
 }
 final class FindingTrafficTests: XCTestCase {
+    private enum BaselineSourceError: Error {
+        case gitCommandFailed(Int32)
+    }
+
     private func binding() throws -> [String:Any] {
         let url = try XCTUnwrap(Bundle.module.url(forResource:"Fixtures/findings-traffic-contract",withExtension:"json"))
         let value = try XCTUnwrap(JSONSerialization.jsonObject(with:Data(contentsOf:url)) as? [String:Any])
@@ -26,19 +30,35 @@ final class FindingTrafficTests: XCTestCase {
     private func decode<T: Decodable>(_ type: T.Type,_ value: Any) throws -> T {
         try BackendJSONCoding.decode(type,from:JSONSerialization.data(withJSONObject:value))
     }
+    private func pinnedSourceBytes(repository: URL, commit: String, path: String) throws -> Data {
+        let process = Process()
+        process.executableURL = URL(fileURLWithPath: "/usr/bin/git")
+        process.arguments = ["-C", repository.path, "show", "\(commit):\(path)"]
+        let output = Pipe()
+        process.standardOutput = output
+        process.standardError = FileHandle.nullDevice
+        try process.run()
+        let data = output.fileHandleForReading.readDataToEndOfFile()
+        process.waitUntilExit()
+        guard process.terminationStatus == 0 else {
+            throw BaselineSourceError.gitCommandFailed(process.terminationStatus)
+        }
+        return data
+    }
     private func preview(offset: Int64 = 0,total: Int64 = 9000,next: Int64 = 8191,binary: Bool = false) -> [String:Any] {
         ["content":binary ? "[binary display]" : "\u{feff}e\u{301} 中文 한국어", "offset":offset,"total":total,"next_offset":next,"truncated":next<total,"binary":binary]
     }
     func testPinnedContractHashesAndRawCustomMetadata() throws {
         let fixture = try XCTUnwrap(Bundle.module.url(forResource:"Fixtures/findings-traffic-contract",withExtension:"json"))
         let value = try XCTUnwrap(JSONSerialization.jsonObject(with:Data(contentsOf:fixture)) as? [String:Any])
-        XCTAssertEqual(value["source_commit"] as? String,"e75ae371ad777ffd1eecdd28d2781a6519b05591")
+        let sourceCommit = try XCTUnwrap(value["source_commit"] as? String)
+        XCTAssertEqual(sourceCommit,"e75ae371ad777ffd1eecdd28d2781a6519b05591")
         let hashes = try XCTUnwrap(value["source_hashes"] as? [String:String]); XCTAssertEqual(hashes.count,4)
         let root = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("artex-local/source")
         for (path,hash) in hashes {
             XCTAssertEqual(hash.count,64);XCTAssertTrue(hash.utf8.allSatisfy{(48...57).contains($0)||(97...102).contains($0)})
-            if FileManager.default.fileExists(atPath:root.path) {
-                let bytes = try Data(contentsOf:root.appendingPathComponent(path))
+            if FileManager.default.fileExists(atPath:root.appendingPathComponent(".git").path) {
+                let bytes = try pinnedSourceBytes(repository: root, commit: sourceCommit, path: path)
                 XCTAssertEqual(SHA256.hash(data:bytes).map{String(format:"%02x",$0)}.joined(),hash)
             }
         }

@@ -1,6 +1,7 @@
 """The browser oracle executes only the exact checksum-pinned filter function."""
 import importlib.util
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 from unittest.mock import patch
@@ -24,9 +25,15 @@ class FindingFilterOracleTests(unittest.TestCase):
         import json
         fixture = json.loads((ROOT / 'Tests/NetworkPNTRCoreTests/Fixtures/findings-browser-filters.json').read_text())
         self.assertEqual(oracle.execute_function(fixture['source_function'], fixture['cases']), fixture['cases'])
-        source = ROOT.parent / 'artex-local/source/web/src/lib/api.ts'
-        if source.exists():
-            self.assertEqual(oracle.execute(source, fixture['cases']), fixture['cases'])
+        repository = ROOT.parent / 'artex-local/source'
+        if (repository / '.git').exists():
+            result = subprocess.run(
+                ['git', '-C', str(repository), 'show', f'{oracle.BASELINE}:web/src/lib/api.ts'],
+                stdout=subprocess.PIPE, stderr=subprocess.PIPE, timeout=10, check=True)
+            with tempfile.TemporaryDirectory() as directory:
+                source = Path(directory) / 'api.ts'
+                source.write_bytes(result.stdout)
+                self.assertEqual(oracle.execute(source, fixture['cases']), fixture['cases'])
         with patch.object(oracle.subprocess, 'run') as run:
             with self.assertRaises(RuntimeError):
                 oracle.execute_function(fixture['source_function'] + 'throw new Error("refuse");', [])
