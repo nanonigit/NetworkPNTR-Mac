@@ -3,8 +3,10 @@
 ## Fixed comparison target
 
 - Browser: clean `e75ae371ad777ffd1eecdd28d2781a6519b05591`.
+- Mac implementation commit under review: `dca8110e58c06272f82f7ad429b5c348ee36a248`.
 - Mac pre-change commit: `0c69fc28a1578b83804716d641d1f08ff40f093e`.
-- Mac implementation commit: see the commit recorded with this checkpoint; the final HEAD is stated in the delivery note.
+- The clean browser snapshot contains 21 navigation features. `browser-settings` is absent and is not part of the Mac feature catalog.
+- The checked-in `dist/NetworkPNTR Mac.app` bundle is stale and is not a valid UI comparison build; build a fresh app from the Mac commit above before recording paired screenshots.
 
 ## Software checks
 
