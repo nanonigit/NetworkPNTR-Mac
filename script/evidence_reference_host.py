@@ -211,7 +211,7 @@ SETUP = textwrap.dedent(r"""
     password=secrets.token_hex(32)
     sql="CREATE ROLE artex LOGIN PASSWORD '"+password+"';\nCREATE DATABASE artex OWNER artex;\n"
     subprocess.run(['psql','-X','--no-password','-v','ON_ERROR_STOP=1'],input=sql.encode(),env=env,stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True,timeout=15)
-    values={'ARTEX_PG_DSN':'postgres://artex:'+password+'@127.0.0.1:5432/artex?sslmode=disable','ARTEX_FINDINGS_FIXTURE':'1','ARTEX_DISPOSABLE_REFERENCE':'1','HOME':'/state/home'}
+    values={'ARTEX_PG_DSN':'postgres://artex:'+password+'@127.0.0.1:5432/artex?sslmode=disable','NETWORKPNTR_FINDINGS_FIXTURE':'1','ARTEX_DISPOSABLE_REFERENCE':'1','HOME':'/state/home'}
     fd=os.open('/state/environment.json',os.O_WRONLY|os.O_CREAT|os.O_EXCL,0o600)
     with os.fdopen(fd,'w') as stream:json.dump(values,stream)
     print(json.dumps({'postgres_started':True,'uid':os.getuid(),'external_network':False}))

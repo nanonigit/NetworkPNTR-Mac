@@ -61,7 +61,7 @@ import Foundation
         }
         let code = """
         import base64,json,os,sys,types
-        os.environ['ARTEX_FINDINGS_FIXTURE']='1'
+        os.environ['NETWORKPNTR_FINDINGS_FIXTURE']='1'
         bundle=json.loads(base64.b64decode('\(encodedSources)'))
         seed=types.ModuleType('findings_seed_guest')
         exec(compile(bundle['seed'],'findings_seed_guest.py','exec'),seed.__dict__)

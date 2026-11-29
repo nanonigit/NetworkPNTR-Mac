@@ -96,7 +96,7 @@ SQL = _sql()
 def validate_environment():
     if platform.system() != 'Linux' or platform.machine() != 'aarch64' or os.getuid() != 1000:
         raise RuntimeError('Findings fixture requires diagnostic Linux/aarch64/UID1000')
-    if os.environ.get('ARTEX_FINDINGS_FIXTURE') != '1':
+    if os.environ.get('NETWORKPNTR_FINDINGS_FIXTURE') != '1':
         raise RuntimeError('Findings fixture requires explicit diagnostic mode')
     try:
         parsed = urlsplit(os.environ.get('ARTEX_PG_DSN', ''))
@@ -125,7 +125,8 @@ def main():
         raise RuntimeError('Findings fixture database phase failed') from None
     if result.returncode != 0:
         raise RuntimeError('Findings fixture transaction failed')
-    print(json.dumps({'fixture_seeded': True, 'task_ids': TASK_IDS,
+    print(json.dumps({'fixture_seeded': True, 'linux_guest': True, 'uid': os.getuid(),
+                      'task_ids': TASK_IDS,
                       'finding_ids': [row['id'] for row in ROWS], 'legacy_node_id': LEGACY_NODE_ID,
                       'asset_ids': [8201, 8202, 8203]}))
 

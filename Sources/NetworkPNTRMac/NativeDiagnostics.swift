@@ -10,7 +10,8 @@ import Foundation
     static func run(environment: DesktopRuntime, directory: URL) async {
         let toolRunReview = CommandLine.arguments.contains("--tool-runs-review")
         let assetReview = CommandLine.arguments.contains("--asset-catalog-review")
-        let freshDirectory = toolRunReview || assetReview || CommandLine.arguments.contains("--log-history-review")
+        let findingsReportReview = CommandLine.arguments.contains("--findings-report-review")
+        let freshDirectory = toolRunReview || assetReview || findingsReportReview || CommandLine.arguments.contains("--log-history-review")
         if freshDirectory, directory.path.withCString({ Darwin.mkdir($0, 0o700) }) != 0 {
             FileHandle.standardError.write(Data("This review requires a new private directory\n".utf8))
             NSApp.terminate(nil)
@@ -69,6 +70,10 @@ import Foundation
                 userBodyIDs = try await NativeUserBodyDiagnostics.seed(client: AuthenticatedBackendClient(session: authentication), directory: directory)
                 result["native_persisted_user_body_fixture"] = true
             } else { userBodyIDs = [] }
+            if plan.findingsReportReview {
+                try await NativeFindingsDiagnostics.seed(session: authentication, directory: directory)
+                result["native_findings_report_fixture"] = true
+            }
             if CommandLine.arguments.contains("--chat-diagnostics") {
                 try await NativeChatDiagnostics.run(session: authentication, directory: directory)
                 result["native_chat_finite_crud"] = true

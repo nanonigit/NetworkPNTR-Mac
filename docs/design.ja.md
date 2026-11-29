@@ -10,6 +10,8 @@ category/bulk/archiveの送信境界はtask-external-handoff-design.ja.mdに従�
 
 F5はfindings-advanced-design.ja.mdに従い、有限な証跡読取→変更/状態→lineage/retest/deepen/report→実bytes出力→UI/実guest/固定browser比較へ進む。F5aでは画面、host書込、通信許可、agent起動を変更しない。
 
+F5レポート画面の準備用 `--findings-report-review` は排他的なDEBUG専用フラグ、新規の非公開診断ディスク、LLMプロファイル0件を必須にする。固定シードはDEBUGアプリのリソースとして同梱し、チェックアウトから実行時に読み込まない。リリース用アプリには同シードを含めない。空のゲストDBを確認してから認証済みguest API経由で固定Findingsだけを作り、33件とレポート9101をAPIから照合する。記録は件数・レポートのbyte数/hash・古さに限定し、画面比較後に一時ディスク全体を削除する。
+
 SwiftPMの複数ターゲット、SwiftUI/AppKitのネイティブ画面、Virtualization.framework、Linux ARM64ゲストを採用する。最終形はWebViewではない。フェーズ1ではネットワーク・ディスク・共有なしの最小Linuxを起動し、シリアル出力でゲスト起動を確認する。成果物のSHA-256を固定し、起動前に検証する。
 
 構成: NetworkPNTRCore（機能一覧、状態遷移、整合性、通信契約）、NetworkPNTRMac（画面とVM管理）、VMProbe（署名した実VM検証プログラム）。画面からホストシェルを起動しない。VM状態はアプリ全体で共有しMainActorで更新する。リソースはアプリ管理、ログは上限付き、起動・停止エラーを隠さない。

@@ -14,7 +14,7 @@ SOURCE = Path(__file__).resolve().parents[2] / 'script' / 'findings_seed_guest.p
 spec = importlib.util.spec_from_file_location('findings_seed', SOURCE)
 fixture = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fixture)
-ENV = {'ARTEX_FINDINGS_FIXTURE': '1', 'ARTEX_PG_DSN': 'postgres://artex:' + 'b' * 64 + '@127.0.0.1:5432/artex?sslmode=disable'}
+ENV = {'NETWORKPNTR_FINDINGS_FIXTURE': '1', 'ARTEX_PG_DSN': 'postgres://artex:' + 'b' * 64 + '@127.0.0.1:5432/artex?sslmode=disable'}
 
 
 class FindingsSeedTests(unittest.TestCase):
@@ -41,7 +41,7 @@ class FindingsSeedTests(unittest.TestCase):
         self.assertIn('中文 한국어', rows[0]['name']); self.assertEqual(len({row['ts'] for row in rows}), 33)
 
     def test_host_arch_uid_marker_refuse_before_child(self):
-        for kwargs in [{'system': 'Darwin'}, {'machine': 'x86_64'}, {'uid': 0}, {'env': {**ENV, 'ARTEX_FINDINGS_FIXTURE': '0'}}]:
+        for kwargs in [{'system': 'Darwin'}, {'machine': 'x86_64'}, {'uid': 0}, {'env': {**ENV, 'NETWORKPNTR_FINDINGS_FIXTURE': '0'}}]:
             with self.subTest(kwargs=kwargs), patch.object(fixture.subprocess, 'run') as child:
                 with self.assertRaises(RuntimeError): self.validate(**kwargs)
                 child.assert_not_called()
@@ -83,12 +83,13 @@ class FindingsSeedTests(unittest.TestCase):
                     self.assertNotIn('private', str(raised.exception))
 
     def test_success_emits_only_fixed_manifest_after_sanitized_psql(self):
-        with patch.object(fixture, 'validate_environment', return_value={'PATH': '/safe'}), patch.object(fixture.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)) as child, contextlib.redirect_stdout(io.StringIO()) as output:
+        with patch.object(fixture, 'validate_environment', return_value={'PATH': '/safe'}), patch.object(fixture.os, 'getuid', return_value=1000), patch.object(fixture.subprocess, 'run', return_value=subprocess.CompletedProcess([], 0)) as child, contextlib.redirect_stdout(io.StringIO()) as output:
             fixture.main(); args, kwargs = child.call_args
             self.assertEqual(args[0], ['psql', '-X', '--no-password', '-q', '-v', 'ON_ERROR_STOP=1'])
             self.assertEqual(kwargs['input'], fixture.SQL.encode()); self.assertEqual(kwargs['timeout'], 15)
             self.assertEqual(kwargs['stdout'], subprocess.DEVNULL); self.assertEqual(kwargs['stderr'], subprocess.DEVNULL); self.assertNotIn('shell', kwargs)
             proof = json.loads(output.getvalue()); self.assertTrue(proof['fixture_seeded'])
+            self.assertTrue(proof['linux_guest']); self.assertEqual(proof['uid'], 1000)
             self.assertEqual(proof['task_ids'], list(fixture.TASK_IDS)); self.assertEqual(proof['finding_ids'], list(range(9101, 9134)))
             self.assertNotIn('postgres', output.getvalue()); self.assertNotIn('password', output.getvalue())
 

@@ -53,7 +53,7 @@ import Foundation
         guard bundle.count <= 48 * 1024 else { throw RuntimeError.integrity("tool-run source size") }
         let code = """
         import base64,json,os,subprocess,sys,types
-        os.environ['ARTEX_FINDINGS_FIXTURE']='1'
+        os.environ['NETWORKPNTR_FINDINGS_FIXTURE']='1'
         os.environ['ARTEX_TOOL_RUN_FIXTURE']='1'
         sources=json.loads(base64.b64decode('\(bundle.base64EncodedString())'))
         for name in ['chat_upload_contract_fixture','check_network','findings_seed_guest','tool_run_fixture']:

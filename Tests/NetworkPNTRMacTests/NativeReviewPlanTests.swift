@@ -36,6 +36,7 @@ final class NativeReviewPlanTests: XCTestCase {
         }
     }
     func testStandardAndExplicitUnconfiguredModes() throws {
+        XCTAssertFalse(try NativeReviewPlan(arguments: []).findingsReportReview)
         XCTAssertFalse(try NativeReviewPlan(arguments: []).noLLM)
         XCTAssertFalse(try NativeReviewPlan(arguments: ["--native-review"]).noLLM)
         XCTAssertTrue(try NativeReviewPlan(arguments: ["--native-review", "--no-llm-review"]).noLLM)
@@ -87,6 +88,23 @@ final class NativeReviewPlanTests: XCTestCase {
             "--local-session-diagnostics", "--mcp-task-review", "--tool-runs-review", "--skill-visibility-diagnostics"
         ]) {
             XCTAssertThrowsError(try NativeReviewPlan(arguments: args + [other]))
+        }
+    }
+
+    func testFindingsReportReviewRequiresExclusiveNoModelSession() throws {
+        let flag = "--findings-report-review"
+        XCTAssertThrowsError(try NativeReviewPlan(arguments: [flag]))
+        XCTAssertThrowsError(try NativeReviewPlan(arguments: [flag, "--native-review"]))
+        XCTAssertThrowsError(try NativeReviewPlan(arguments: [flag, "--no-llm-review"]))
+        let args = [flag, "--native-review", "--no-llm-review"]
+        XCTAssertTrue(try NativeReviewPlan(arguments: args).findingsReportReview)
+        let conflicts = NativeReviewPlan.seedingFlags.union([
+            "--local-session-diagnostics", "--mcp-task-review", "--tool-runs-review",
+            "--tool-runs-failure-review", "--tool-runs-cancellation-review",
+            "--asset-catalog-review", "--log-history-review", "--skill-visibility-diagnostics"
+        ])
+        for conflict in conflicts {
+            XCTAssertThrowsError(try NativeReviewPlan(arguments: args + [conflict]))
         }
     }
 

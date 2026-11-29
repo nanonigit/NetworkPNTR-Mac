@@ -127,6 +127,8 @@ Use a separate seven-request boundary stage: GET9101, name-only, class-only, sev
 
 F5 follows findings-advanced-design.md: typed bounded traffic reads first, then mutations/state, lineage/retests/deepen/report, real-byte exports and native UI plus actual guest/browser acceptance. F5a has no UI, host-write, networking or agent activation changes.
 
+F5 report review uses an exclusive DEBUG plan flag, fresh private diagnostic disk and zero-provider check. The DEBUG app bundles the SHA-pinned fixed seed script as a resource and reads it from its own bundle, never from the source checkout; release packaging omits it. The script runs through the existing authenticated guest route after confirming an empty Findings table; it enforces Linux/aarch64/UID1000, the guest loopback PostgreSQL endpoint and a transactional empty-database guard. Native readback verifies all 33 rows and finding 9101's exact report, writing only row count, report byte count/hash and stale state to a private receipt. Keep the guest open only behind the existing completion marker; delete its whole temporary directory after the comparison. The fixture mode cannot combine with other seeds, and no export or agent operation occurs.
+
 
 Implement F5b state per findings-traffic-state-design.md before native evidence controls. Use existing generation-owned reads, per-window selection/session/activity and locally prepared fixed requests. State controls do not change guest capabilities.
 

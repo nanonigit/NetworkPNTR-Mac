@@ -45,7 +45,7 @@ import Foundation
         try Task.checkCancellation()
         let code = """
         import base64,hashlib,json,os,sys,types
-        os.environ['ARTEX_FINDINGS_FIXTURE']='1'
+        os.environ['NETWORKPNTR_FINDINGS_FIXTURE']='1'
         os.environ['ARTEX_CAPTURE_FIXTURE']='1'
         bundle=json.loads(base64.b64decode('\(encodedSources)'))
         for name in ['findings_seed_guest','findings_fixture_control','check_network','captured_fixture_guest','captured_native_guest']:

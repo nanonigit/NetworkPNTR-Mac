@@ -43,7 +43,7 @@ final class FindingFixtureClientTests: XCTestCase {
             XCTAssertEqual(request["kind"] as? String,"script")
             let exec = try XCTUnwrap(request["exec"] as? [String:Any]); XCTAssertEqual(exec["timeout_ms"] as? Int,20000)
             let code = try XCTUnwrap(exec["code"] as? String)
-            XCTAssertTrue(code.contains("ARTEX_FINDINGS_FIXTURE")); XCTAssertFalse(code.contains("/Users/"))
+            XCTAssertTrue(code.contains("NETWORKPNTR_FINDINGS_FIXTURE")); XCTAssertFalse(code.contains("/Users/"))
         }
         let root = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         XCTAssertEqual(fixture.seedSHA256,ArtifactIntegrity.sha256(try Data(contentsOf:root.appendingPathComponent("script/findings_seed_guest.py"))))

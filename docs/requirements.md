@@ -148,6 +148,8 @@ F4b boundary follow-up: real single-field name/class/severity PATCH, JS→Go whi
 
 F5 advanced Findings must deliver traffic evidence inspection/mutations/body downloads, lineage, retests/deepen, reports and all export scopes/formats against the frozen browser. F5a begins read-only summary/detail/byte-page contracts without narrowing the final feature; see findings-advanced-design.md. Preserve byte offsets separately from display text, exact ownership/context and unknown custom content.
 
+F5 report UI comparison adds a DEBUG-only `--findings-report-review` mode for the current Markdown checkpoint. It must require a new private diagnostic directory, automatic isolation in the app-owned Linux guest, zero LLM profiles and no other fixture mode. It may seed only the checksum-pinned synthetic Findings fixture, then verify 33 records and the exact selected report through normal authenticated APIs. The DEBUG app must bundle the pinned seed as an app resource; it must not read the checkout at runtime, and release builds must omit the seed. The mode must not accept caller SQL/IDs/paths, launch tasks or agents, or write user data. Paired browser/native UI checks remain separate acceptance evidence.
+
 
 F5b must provide fixed-route evidence bind/edit/remove/order with captured owner/context/snapshot, optimistic versions, exact payload fields and no automatic retries. A post-commit summary failure remains unconfirmed. State ownership/uncertainty and actual guest/UI gates remain required after the write capability.
 

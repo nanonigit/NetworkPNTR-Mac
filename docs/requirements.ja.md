@@ -12,6 +12,8 @@ F5bは捕捉したowner/context/snapshotによる証跡追加/編集/削除/順�
 
 F5は固定版の証跡閲覧/変更/本文保存、lineage、再検証/deepen、report、全出力範囲/形式まで必要。F5aの読取契約はその第一段階であり完成範囲を狭めない。表示文字列と本文のバイトoffsetを分離し、owner/contextと未知のユーザー内容を保持する。findings-advanced-design.ja.md参照。
 
+F5レポート画面比較のDEBUG専用 `--findings-report-review` は、新規の非公開診断フォルダー、アプリ所有の隔離Linuxゲスト、LLMプロファイル0件、他のシード機能との排他を必須とする。チェックサム固定の合成Findingsだけを投入し、通常の認証済みAPIで33件と選択レポート本文を照合する。DEBUGアプリには固定シードをアプリリソースとして同梱し、実行時にチェックアウト内のファイルを読まない。リリースにはシードを含めない。呼出側SQL/ID/パス、タスク/エージェント起動、利用者データ書込みは禁止する。ブラウザとMacの画面ペア比較は別の受け入れ条件として残す。
+
 別の非公開リポジトリnanonigit/networkpntr-macとして、ネイティブMacアプリを作る。このApple Silicon Macで、ブラウザ・Docker Desktop・ターミナル・手動のサーバー起動なしに利用できる。画面はSwiftUI、AIのコマンド実行とDBはアプリ管理のLinux VM内に置く。
 
 ## 完成条件

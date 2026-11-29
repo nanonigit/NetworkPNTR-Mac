@@ -44,6 +44,9 @@ codesign --force --sign - "$APP/Contents/MacOS/NetworkPNTRMCP"
 codesign --verify --strict "$APP/Contents/MacOS/NetworkPNTRMCP"
 cp -R "$BIN_DIR/NetworkPNTRMac_NetworkPNTRCore.bundle" "$APP/Contents/Resources/"
 cp "$ROOT_DIR/.build-cache/branding/AppIcon.icns" "$APP/Contents/Resources/AppIcon.icns"
+if [[ "$CONFIGURATION" == debug ]]; then
+  cp "$ROOT_DIR/script/findings_seed_guest.py" "$APP/Contents/Resources/findings_seed_guest.py"
+fi
 cp "$GUEST_BUILD_DIR/Image" "$GUEST_BUILD_DIR/initramfs.cpio.gz" "$GUEST_BUILD_DIR/manifest.json" "$GUEST_BUILD_DIR/system.ext4" "$APP/Contents/Resources/Guest/"
 cat > "$APP/Contents/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
