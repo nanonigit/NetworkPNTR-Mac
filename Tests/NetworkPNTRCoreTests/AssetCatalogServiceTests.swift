@@ -27,6 +27,83 @@ final class AssetCatalogServiceTests: XCTestCase {
         ])
     }
 
+    @MainActor func testTaskAssetsReadUsesPinnedScopeForSearchAndCounts() async throws {
+        let client = ChatTestTransport()
+        let service = AssetCatalogService(client: client)
+        let dsl = #"domain="fixture+test.example""#
+        try client.enqueue([
+            "count": 1, "total": 27,
+            "assets": [[
+                "id": 9, "type": "root_domain", "last_seen": "2026-10-22T10:00:00Z",
+                "task_ids": [3, 7], "domain": "fixture.example.test",
+                "task_source": "manual", "task_source_summary": "Fixture",
+                "task_source_node_id": Int64(9_007_199_254_740_993)
+            ]]
+        ])
+        let page = try await service.list(taskID: "007", type: .rootDomain, dsl: dsl, page: 1, size: 25)
+        XCTAssertEqual(page.assets.map(\.id), [9])
+        XCTAssertEqual(page.total, 27)
+        XCTAssertEqual(page.assets.first?.taskSource, "manual")
+        XCTAssertEqual(page.assets.first?.taskSourceSummary, "Fixture")
+        XCTAssertEqual(page.assets.first?.taskSourceNodeId, 9_007_199_254_740_993)
+        let call = try XCTUnwrap(client.calls.first)
+        XCTAssertEqual(call.method, "GET")
+        XCTAssertNil(call.body)
+        XCTAssertTrue(call.path.contains("%2B"))
+        let url = try XCTUnwrap(URLComponents(string: call.path))
+        XCTAssertEqual(url.path, "/api/assets")
+        XCTAssertEqual(url.queryItems, [
+            .init(name: "task_id", value: "7"), .init(name: "type", value: "root_domain"),
+            .init(name: "limit", value: "25"), .init(name: "offset", value: "25"),
+            .init(name: "dsl", value: dsl)
+        ])
+
+        try client.enqueue(["count": 0, "total": 0, "assets": []])
+        let empty = try await service.list(taskID: "007", type: .endpoint)
+        XCTAssertTrue(empty.assets.isEmpty)
+        XCTAssertEqual(client.calls.last?.path, "/api/assets?task_id=7&type=endpoint&limit=50&offset=0")
+
+        try client.enqueue(["root_domain": 27])
+        let counts = try await service.counts(taskID: "007")
+        XCTAssertEqual(counts, ["root_domain": 27])
+        XCTAssertEqual(client.calls.last?.path, "/api/assets/counts?task_id=7")
+    }
+
+    @MainActor func testInvalidTaskScopeNeverFallsBackToGlobalAssets() async throws {
+        let client = ChatTestTransport()
+        let service = AssetCatalogService(client: client)
+        for taskID in ["", "0", "7&company_id=3", "9223372036854775808"] {
+            do {
+                _ = try await service.list(taskID: taskID, type: .ip)
+                XCTFail("Invalid task ID was accepted for the list")
+            } catch TaskInputError.invalidID {}
+            do {
+                _ = try await service.counts(taskID: taskID)
+                XCTFail("Invalid task ID was accepted for the counts")
+            } catch TaskInputError.invalidID {}
+        }
+        XCTAssertTrue(client.calls.isEmpty)
+    }
+
+    @MainActor func testTaskAssetsRejectRowsWithoutRequestedTaskMembership() async throws {
+        let client = ChatTestTransport()
+        let service = AssetCatalogService(client: client)
+        for taskIDs: [Int]? in [[3], [], nil] {
+            try client.enqueue([
+                "count": 1, "total": 1,
+                "assets": [[
+                    "id": 9, "type": "ip", "last_seen": "2026-10-22T10:00:00Z",
+                    "task_ids": taskIDs as Any? ?? NSNull()
+                ]]
+            ])
+            do {
+                _ = try await service.list(taskID: "7", type: .ip)
+                XCTFail("Out-of-scope asset was accepted")
+            } catch BackendAPIError.invalidResponse {}
+        }
+        XCTAssertEqual(client.calls.count, 3)
+    }
+
     @MainActor func testAcceptsEmptyPageWithTotalAndRejectsInconsistentReceipts() async throws {
         let client = ChatTestTransport()
         let service = AssetCatalogService(client: client)

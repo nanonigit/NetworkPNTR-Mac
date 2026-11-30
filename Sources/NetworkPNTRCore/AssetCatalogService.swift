@@ -50,6 +50,9 @@ public struct AssetCatalogRow: Decodable, Identifiable, Sendable {
     public let method: String?
     public let params: [ParameterSummary]?
     public let lastSeen: String
+    public let taskSource: String?
+    public let taskSourceSummary: String?
+    public let taskSourceNodeId: Int64?
 
     public var httpServiceDestination: URL? {
         guard type == .service, serviceType == "http", let url,
@@ -122,6 +125,15 @@ public enum AssetCatalogQueryError: Error, Sendable {
     public init(client: any BackendJSONTransport) { self.client = client }
 
     public func list(type: AssetCatalogType, dsl: String = "", page: Int64 = 0, size: Int = 50) async throws -> AssetCatalogPage {
+        try await listAssets(taskID: nil, type: type, dsl: dsl, page: page, size: size)
+    }
+
+    public func list(taskID: String, type: AssetCatalogType, dsl: String = "", page: Int64 = 0, size: Int = 50) async throws -> AssetCatalogPage {
+        let id = try Self.validatedTaskID(taskID)
+        return try await listAssets(taskID: id, type: type, dsl: dsl, page: page, size: size)
+    }
+
+    private func listAssets(taskID: Int64?, type: AssetCatalogType, dsl: String, page: Int64, size: Int) async throws -> AssetCatalogPage {
         guard Self.pageSizes.contains(size), page >= 0, page <= Int64.max / Int64(size) else {
             throw AssetCatalogQueryError.invalidQuery
         }
@@ -132,6 +144,9 @@ public enum AssetCatalogQueryError: Error, Sendable {
             .init(name: "limit", value: String(size)),
             .init(name: "offset", value: String(page * Int64(size)))
         ]
+        if let taskID {
+            query.queryItems?.insert(.init(name: "task_id", value: String(taskID)), at: 0)
+        }
         if !expression.isEmpty {
             query.queryItems?.append(.init(name: "dsl", value: expression))
         }
@@ -142,11 +157,29 @@ public enum AssetCatalogQueryError: Error, Sendable {
               Set(result.assets.map(\.id)).count == result.count else {
             throw BackendAPIError.invalidResponse
         }
+        if let taskID, !result.assets.allSatisfy({ $0.taskIds?.contains(taskID) == true }) {
+            throw BackendAPIError.invalidResponse
+        }
         return result
     }
 
     public func counts() async throws -> [String: Int64] {
-        let result: [String: Int64] = try await request("/api/assets/counts")
+        try await readCounts(path: "/api/assets/counts")
+    }
+
+    public func counts(taskID: String) async throws -> [String: Int64] {
+        let id = try Self.validatedTaskID(taskID)
+        return try await readCounts(path: "/api/assets/counts?task_id=\(id)")
+    }
+
+    private static func validatedTaskID(_ value: String) throws -> Int64 {
+        let canonical = try TaskWire.canonicalID(value)
+        guard let id = Int64(canonical) else { throw TaskInputError.invalidID }
+        return id
+    }
+
+    private func readCounts(path: String) async throws -> [String: Int64] {
+        let result: [String: Int64] = try await request(path)
         guard result.values.allSatisfy({ $0 >= 0 }) else { throw BackendAPIError.invalidResponse }
         return result
     }
