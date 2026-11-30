@@ -69,6 +69,17 @@ public struct TaskDetailReadTicket: Equatable, Sendable {
         return TaskDetailReadTicket(owner: owner, tab: selectedTab, generation: readGeneration)
     }
 
+    public func owns(
+        _ expectedOwner: TaskDetailRouteOwner,
+        sessionGeneration: UUID,
+        runtimeGeneration: UUID
+    ) -> Bool {
+        guard let owner else { return false }
+        return owner == expectedOwner
+            && owner.sessionGeneration == sessionGeneration
+            && owner.runtimeGeneration == runtimeGeneration
+    }
+
     public func accepts(
         _ ticket: TaskDetailReadTicket,
         sessionGeneration: UUID,

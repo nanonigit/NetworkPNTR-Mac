@@ -26,12 +26,17 @@ import SwiftUI
     }
 
     @ViewBuilder private var detailWorkspace: some View {
-        if let owner = detailRoute.owner, let reportService = model.reportService {
+        if let owner = detailRoute.owner,
+           let reportService = model.reportService,
+           let llmProfileService = model.llmProfileService,
+           let taskLLMService = model.taskLLMService {
             TaskDetailWorkspaceView(
                 model: model,
                 routes: detailRoute,
                 owner: owner,
                 reportService: reportService,
+                llmProfileService: llmProfileService,
+                taskLLMService: taskLLMService,
                 sessionGeneration: sessionGeneration,
                 runtimeGeneration: runtimeGeneration,
                 onClose: { _ = detailRoute.close(owner: owner) }

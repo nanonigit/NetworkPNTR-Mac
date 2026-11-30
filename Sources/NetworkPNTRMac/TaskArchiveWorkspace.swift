@@ -54,6 +54,11 @@ struct TaskArchiveAcknowledgement: Identifiable {
         guard !rows.isEmpty, rows.count <= 100 else { return reject(TaskArchiveInputError.batch) }
         return install(.init(kind:.archive,tasks:rows,archives:[],batch:batch))
     }
+    func beginDetailArchive(_ task: TaskRecord) -> Bool {
+        guard available else { return false }
+        guard TaskDetailHeaderSemantics.archiveAvailability(for: task).canArchive else { return reject(TaskArchiveInputError.action) }
+        return install(.init(kind:.archive,tasks:[task],archives:[],batch:false))
+    }
     func begin(_ kind: TaskArchiveActionKind, archives rows: [TaskArchiveRecord]) -> Bool {
         guard available, kind != .archive else { return false }
         guard !rows.isEmpty, rows.count <= 100, kind != .retry || rows.count == 1 else { return reject(TaskArchiveInputError.batch) }

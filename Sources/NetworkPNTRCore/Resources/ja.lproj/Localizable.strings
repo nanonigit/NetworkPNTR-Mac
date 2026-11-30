@@ -2285,12 +2285,64 @@
 	<string>新しいタスク</string>
 	<key>task.create.unavailable</key>
 	<string>利用できない選択 #{id}</string>
+	<key>task.detail.archive.disabledInherited</key>
+	<string>アーカイブされていないタスク #{id} がこのタスクを直接継承しているため、依存するタスクを先にアーカイブしてください</string>
+	<key>task.detail.archive.disabledQueued</key>
+	<string>待機中のタスクは、先に一時停止する必要があります</string>
+	<key>task.detail.archive.disabledRunning</key>
+	<string>実行中のタスクは、先に一時停止する必要があります</string>
+	<key>task.detail.archive.trigger</key>
+	<string>タスクをアーカイブ</string>
+	<key>task.detail.control.completed</key>
+	<string>完了</string>
+	<key>task.detail.control.ended</key>
+	<string>終了</string>
+	<key>task.detail.control.failed</key>
+	<string>制御に失敗しました: {message}</string>
+	<key>task.detail.control.paused</key>
+	<string>探索を一時停止しました</string>
+	<key>task.detail.control.resumed</key>
+	<string>探索を再開しました</string>
+	<key>task.detail.llm.backupCount</key>
+	<string>予備 {count}件</string>
+	<key>task.detail.llm.chainTitle</key>
+	<string>タスクの LLM 設定チェーン</string>
+	<key>task.detail.llm.close</key>
+	<string>閉じる</string>
+	<key>task.detail.llm.controlAria</key>
+	<string>タスクの LLM 設定を表示または切り替え</string>
+	<key>task.detail.llm.editorDescription</key>
+	<string>順序や現在の設定を変更すると、次回の LLM 呼び出しから適用されます。</string>
+	<key>task.detail.llm.editorDescriptionTerminal</key>
+	<string>タスクはすでに終了しているため、変更内容は以降のメインエージェントとの会話にのみ影響します。</string>
+	<key>task.detail.llm.exhausted</key>
+	<string>設定チェーンをすべて使い切りました</string>
+	<key>task.detail.llm.exhaustedDesc</key>
+	<string>選択した設定がすべてクォータ不足と判定されました。設定チェーンを保存すると、障害状態をリセットできます。</string>
+	<key>task.detail.llm.exhaustedTitle</key>
+	<string>設定チェーンのクォータをすべて使い切りました</string>
+	<key>task.detail.llm.followDefault</key>
+	<string>デフォルト設定に従う</string>
+	<key>task.detail.llm.profileRef</key>
+	<string>設定 #{id}</string>
+	<key>task.detail.llm.save</key>
+	<string>保存</string>
+	<key>task.detail.llm.saveReset</key>
+	<string>保存してリセット</string>
+	<key>task.detail.llm.saving</key>
+	<string>保存中</string>
+	<key>task.detail.llm.updateFailed</key>
+	<string>更新に失敗しました: {message}</string>
+	<key>task.detail.llm.updated</key>
+	<string>LLM 設定を更新しました</string>
+	<key>task.detail.llm.updatedWithReopened</key>
+	<string>LLM 設定を更新し、クォータ超過で停止していたインテント {count}件を復旧しました</string>
+	<key>task.detail.report.copied</key>
+	<string>Markdown をコピーしました</string>
 	<key>task.detail.report.copy</key>
 	<string>コピー</string>
 	<key>task.detail.report.copyFailed</key>
 	<string>コピーに失敗しました。テキストを選択して手動でコピーしてください。</string>
-	<key>task.detail.report.copied</key>
-	<string>Markdown をコピーしました</string>
 	<key>task.detail.report.empty</key>
 	<string>レポートがありません</string>
 	<key>task.detail.report.loadError</key>
@@ -2331,6 +2383,36 @@
 	<string>タスク名またはピン留め設定を指定してください。</string>
 	<key>task.error.name</key>
 	<string>タスク名は1〜200文字（Unicodeスカラー）で入力してください。</string>
+	<key>task.llmChain.activeSuffix</key>
+	<string>（有効）</string>
+	<key>task.llmChain.backup</key>
+	<string>予備 {n}</string>
+	<key>task.llmChain.current</key>
+	<string>現在</string>
+	<key>task.llmChain.currentProfile</key>
+	<string>現在の設定</string>
+	<key>task.llmChain.emptyHint</key>
+	<string>設定を指定しない場合、タスクはエージェントまたはグローバルで有効な設定に従います。</string>
+	<key>task.llmChain.moveDown</key>
+	<string>設定を下へ移動</string>
+	<key>task.llmChain.moveUp</key>
+	<string>設定を上へ移動</string>
+	<key>task.llmChain.noMatch</key>
+	<string>一致する LLM 設定がありません</string>
+	<key>task.llmChain.noProfiles</key>
+	<string>利用できる LLM 設定がありません</string>
+	<key>task.llmChain.profileRef</key>
+	<string>設定 #{id}</string>
+	<key>task.llmChain.remove</key>
+	<string>設定を削除</string>
+	<key>task.llmChain.searchPlaceholder</key>
+	<string>LLM 設定を検索して追加</string>
+	<key>task.llmChain.skipped</key>
+	<string>スキップ</string>
+	<key>task.llmChain.skippedTitle</key>
+	<string>現在のカーソルより前の設定は、自動フェイルオーバーの対象として選択されません</string>
+	<key>task.llmChain.unavailable</key>
+	<string>設定を利用できません</string>
 	<key>task.template.conflict</key>
 	<string>同じ名前のテンプレートが既に存在します。</string>
 	<key>task.template.create</key>
@@ -2421,6 +2503,12 @@
 	<string>降順</string>
 	<key>task.ui.description</key>
 	<string>説明</string>
+	<key>task.ui.detailBack</key>
+	<string>タスク一覧に戻る</string>
+	<key>task.ui.detailOpen</key>
+	<string>詳細を開く</string>
+	<key>task.ui.detailPending</key>
+	<string>この項目はまだ接続されていません。</string>
 	<key>task.ui.duration</key>
 	<string>実行時間</string>
 	<key>task.ui.empty</key>
@@ -2453,12 +2541,6 @@
 	<string>ピン留め</string>
 	<key>task.ui.queued</key>
 	<string>待機中</string>
-	<key>task.ui.detailBack</key>
-	<string>タスク一覧に戻る</string>
-	<key>task.ui.detailOpen</key>
-	<string>詳細を開く</string>
-	<key>task.ui.detailPending</key>
-	<string>この項目はまだ接続されていません。</string>
 	<key>task.ui.refresh</key>
 	<string>更新</string>
 	<key>task.ui.rename</key>

@@ -21,6 +21,8 @@ struct TaskDialog: Identifiable {
     let categories: TaskCategoryWorkspace?
     let concurrencySettingsService: TaskConcurrencySettingsService?
     let reportService: TaskReportService?
+    let llmProfileService: LLMService?
+    let taskLLMService: TaskLLMService?
     private(set) var taskTab: TaskScreenTab = .live
     private(set) var archiveQueryDraft = ""
     private(set) var taskPage = 1
@@ -44,10 +46,12 @@ struct TaskDialog: Identifiable {
     private(set) var isSubmitting = false
     @ObservationIgnored private var selectionTask: Task<Void, Never>?
     @ObservationIgnored private var lifecycle = UUID()
-    init(store: TaskStore, creationService: TaskCreationService? = nil, stagingUploader: (any TaskStagingUploading)? = nil, templateService: TaskTemplateService? = nil, categoryService: TaskCategoryService? = nil, bulkService: TaskService? = nil, archiveService: TaskArchiveService? = nil, concurrencySettingsService: TaskConcurrencySettingsService? = nil, reportService: TaskReportService? = nil) {
+    init(store: TaskStore, creationService: TaskCreationService? = nil, stagingUploader: (any TaskStagingUploading)? = nil, templateService: TaskTemplateService? = nil, categoryService: TaskCategoryService? = nil, bulkService: TaskService? = nil, archiveService: TaskArchiveService? = nil, concurrencySettingsService: TaskConcurrencySettingsService? = nil, reportService: TaskReportService? = nil, llmProfileService: LLMService? = nil, taskLLMService: TaskLLMService? = nil) {
         self.store = store
         self.concurrencySettingsService = concurrencySettingsService
         self.reportService = reportService
+        self.llmProfileService = llmProfileService
+        self.taskLLMService = taskLLMService
         let archiveStore = archiveService.map { TaskArchiveStore(service:$0) }
         archives = archiveStore
         if let archiveStore, let archiveService { archiveActions = TaskArchiveWorkspace(store:store,archives:archiveStore,service:archiveService) }
@@ -149,7 +153,7 @@ struct TaskDialog: Identifiable {
     }
     func beginArchive(_ task: TaskRecord) -> Bool {
         guard !busy, dialog == nil, creation?.context == nil else { return false }
-        return archiveActions?.beginArchive([task],batch:false) ?? false
+        return archiveActions?.beginDetailArchive(task) ?? false
     }
     func beginSelectedArchive() -> Bool {
         guard !busy, dialog == nil, creation?.context == nil, let bulk else { return false }
@@ -239,6 +243,11 @@ struct TaskDialog: Identifiable {
         guard !busy, let action = TaskPresentation.controlAction(task.status) else { return }
         isSubmitting = true; defer { isSubmitting = false }
         _ = await store.control(id: task.id, action: action)
+    }
+    func control(_ task: TaskRecord, action: TaskControlAction) async -> TaskMutationOutcome<TaskControlResult> {
+        guard !busy else { return .notStarted }
+        isSubmitting = true; defer { isSubmitting = false }
+        return await store.control(id: task.id, action: action)
     }
     func refresh() async {
         guard !busy else { return }

@@ -45,6 +45,20 @@ final class TaskDetailRouteStateTests: XCTestCase {
         XCTAssertEqual(state.selectedTab, .sessions)
     }
 
+    @MainActor func testOwnerCheckBindsMutationsToCurrentSessionAndRuntime() throws {
+        let state = TaskDetailRouteState()
+        let session = UUID(), runtime = UUID()
+        let owner = try state.open(taskID: "7", sessionGeneration: session, runtimeGeneration: runtime)
+
+        XCTAssertTrue(state.owns(owner, sessionGeneration: session, runtimeGeneration: runtime))
+        XCTAssertFalse(state.owns(owner, sessionGeneration: UUID(), runtimeGeneration: runtime))
+        XCTAssertFalse(state.owns(owner, sessionGeneration: session, runtimeGeneration: UUID()))
+
+        let next = try state.open(taskID: "8", sessionGeneration: session, runtimeGeneration: runtime)
+        XCTAssertFalse(state.owns(owner, sessionGeneration: session, runtimeGeneration: runtime))
+        XCTAssertTrue(state.owns(next, sessionGeneration: session, runtimeGeneration: runtime))
+    }
+
     @MainActor func testSessionOrRuntimeReplacementInvalidatesRouteAndCapturedRead() throws {
         let state = TaskDetailRouteState()
         let session = UUID(), runtime = UUID()

@@ -2287,12 +2287,64 @@ Archive IDs: {archives}</string>
 	<string>New task</string>
 	<key>task.create.unavailable</key>
 	<string>Unavailable selection #{id}</string>
+	<key>task.detail.archive.disabledInherited</key>
+	<string>Unarchived task #{id} directly inherits this task; archive the dependent task first</string>
+	<key>task.detail.archive.disabledQueued</key>
+	<string>Queued tasks must be paused first</string>
+	<key>task.detail.archive.disabledRunning</key>
+	<string>Running tasks must be paused first</string>
+	<key>task.detail.archive.trigger</key>
+	<string>Archive task</string>
+	<key>task.detail.control.completed</key>
+	<string>Completed</string>
+	<key>task.detail.control.ended</key>
+	<string>Ended</string>
+	<key>task.detail.control.failed</key>
+	<string>Control failed: {message}</string>
+	<key>task.detail.control.paused</key>
+	<string>Exploration paused</string>
+	<key>task.detail.control.resumed</key>
+	<string>Exploration resumed</string>
+	<key>task.detail.llm.backupCount</key>
+	<string>{count} backups</string>
+	<key>task.detail.llm.chainTitle</key>
+	<string>Task LLM configuration chain</string>
+	<key>task.detail.llm.close</key>
+	<string>Close</string>
+	<key>task.detail.llm.controlAria</key>
+	<string>View or switch task LLM configuration</string>
+	<key>task.detail.llm.editorDescription</key>
+	<string>Changes to the order or current configuration take effect from the next LLM call.</string>
+	<key>task.detail.llm.editorDescriptionTerminal</key>
+	<string>The task has already ended, so changes affect only subsequent main agent conversations.</string>
+	<key>task.detail.llm.exhausted</key>
+	<string>All configurations in the chain are exhausted</string>
+	<key>task.detail.llm.exhaustedDesc</key>
+	<string>All selected configurations were judged to be out of quota. Saving the configuration chain resets the failure state.</string>
+	<key>task.detail.llm.exhaustedTitle</key>
+	<string>All configuration chain quota exhausted</string>
+	<key>task.detail.llm.followDefault</key>
+	<string>Follow default configuration</string>
+	<key>task.detail.llm.profileRef</key>
+	<string>Config #{id}</string>
+	<key>task.detail.llm.save</key>
+	<string>Save</string>
+	<key>task.detail.llm.saveReset</key>
+	<string>Save and reset</string>
+	<key>task.detail.llm.saving</key>
+	<string>Saving</string>
+	<key>task.detail.llm.updateFailed</key>
+	<string>Update failed: {message}</string>
+	<key>task.detail.llm.updated</key>
+	<string>LLM configuration updated</string>
+	<key>task.detail.llm.updatedWithReopened</key>
+	<string>LLM configuration updated and {count} intents blocked by quota overrun recovered</string>
+	<key>task.detail.report.copied</key>
+	<string>Markdown copied</string>
 	<key>task.detail.report.copy</key>
 	<string>Copy</string>
 	<key>task.detail.report.copyFailed</key>
 	<string>Copy failed. Select the text manually and copy it.</string>
-	<key>task.detail.report.copied</key>
-	<string>Markdown copied</string>
 	<key>task.detail.report.empty</key>
 	<string>No report available</string>
 	<key>task.detail.report.loadError</key>
@@ -2333,6 +2385,36 @@ Archive IDs: {archives}</string>
 	<string>Specify a task name or pin setting.</string>
 	<key>task.error.name</key>
 	<string>Enter a task name of 1–200 Unicode characters.</string>
+	<key>task.llmChain.activeSuffix</key>
+	<string>(active)</string>
+	<key>task.llmChain.backup</key>
+	<string>Backup {n}</string>
+	<key>task.llmChain.current</key>
+	<string>Current</string>
+	<key>task.llmChain.currentProfile</key>
+	<string>Current profile</string>
+	<key>task.llmChain.emptyHint</key>
+	<string>If no profile is specified, the task follows the agent's or the global active profile.</string>
+	<key>task.llmChain.moveDown</key>
+	<string>Move profile down</string>
+	<key>task.llmChain.moveUp</key>
+	<string>Move profile up</string>
+	<key>task.llmChain.noMatch</key>
+	<string>No matching LLM profiles</string>
+	<key>task.llmChain.noProfiles</key>
+	<string>No LLM profiles available</string>
+	<key>task.llmChain.profileRef</key>
+	<string>Profile #{id}</string>
+	<key>task.llmChain.remove</key>
+	<string>Remove profile</string>
+	<key>task.llmChain.searchPlaceholder</key>
+	<string>Search for an LLM profile to add</string>
+	<key>task.llmChain.skipped</key>
+	<string>Skipped</string>
+	<key>task.llmChain.skippedTitle</key>
+	<string>Profiles before the current cursor aren't chosen as automatic failover targets</string>
+	<key>task.llmChain.unavailable</key>
+	<string>Profile unavailable</string>
 	<key>task.template.conflict</key>
 	<string>A template with this name already exists.</string>
 	<key>task.template.create</key>
@@ -2423,6 +2505,12 @@ Archive IDs: {archives}</string>
 	<string>Descending</string>
 	<key>task.ui.description</key>
 	<string>Description</string>
+	<key>task.ui.detailBack</key>
+	<string>Back to task list</string>
+	<key>task.ui.detailOpen</key>
+	<string>Open full details</string>
+	<key>task.ui.detailPending</key>
+	<string>This section is not connected yet.</string>
 	<key>task.ui.duration</key>
 	<string>Duration</string>
 	<key>task.ui.empty</key>
@@ -2455,12 +2543,6 @@ Archive IDs: {archives}</string>
 	<string>Pin</string>
 	<key>task.ui.queued</key>
 	<string>Queued</string>
-	<key>task.ui.detailBack</key>
-	<string>Back to task list</string>
-	<key>task.ui.detailOpen</key>
-	<string>Open full details</string>
-	<key>task.ui.detailPending</key>
-	<string>This section is not connected yet.</string>
 	<key>task.ui.refresh</key>
 	<string>Refresh</string>
 	<key>task.ui.rename</key>

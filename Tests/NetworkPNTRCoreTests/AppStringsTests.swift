@@ -53,6 +53,26 @@ final class AppStringsTests: XCTestCase {
         XCTAssertEqual(AppStrings.text(.taskDetailReportCopy, language: .japanese), "コピー")
         XCTAssertEqual(AppStrings.text(.taskDetailReportEmpty, language: .japanese), "レポートがありません")
     }
+    func testTaskDetailControlsAndLLMChainMatchPinnedEnglishAndJapaneseText() {
+        let strings: [(AppStringKey, String, String)] = [
+            (.taskDetailControlPaused, "Exploration paused", "探索を一時停止しました"),
+            (.taskDetailControlResumed, "Exploration resumed", "探索を再開しました"),
+            (.taskDetailArchiveTrigger, "Archive task", "タスクをアーカイブ"),
+            (.taskDetailArchiveDisabledQueued, "Queued tasks must be paused first", "待機中のタスクは、先に一時停止する必要があります"),
+            (.taskDetailLLMControlAria, "View or switch task LLM configuration", "タスクの LLM 設定を表示または切り替え"),
+            (.taskDetailLLMChainTitle, "Task LLM configuration chain", "タスクの LLM 設定チェーン"),
+            (.taskDetailLLMSaveReset, "Save and reset", "保存してリセット"),
+            (.taskLLMChainSearchPlaceholder, "Search for an LLM profile to add", "LLM 設定を検索して追加"),
+            (.taskLLMChainCurrentProfile, "Current profile", "現在の設定"),
+            (.taskLLMChainSkippedTitle, "Profiles before the current cursor aren't chosen as automatic failover targets", "現在のカーソルより前の設定は、自動フェイルオーバーの対象として選択されません")
+        ]
+        for (key, english, japanese) in strings {
+            XCTAssertEqual(AppStrings.text(key, language: .english), english)
+            XCTAssertEqual(AppStrings.text(key, language: .japanese), japanese)
+        }
+        XCTAssertEqual(AppStrings.formatted(.taskDetailLLMBackupCount, language: .english, values: ["count": "2"]), "2 backups")
+        XCTAssertEqual(AppStrings.formatted(.taskLLMChainBackup, language: .japanese, values: ["n": "2"]), "予備 2")
+    }
     func testJapaneseFeatureNamesMatchObservedPinnedBrowserNavigation() {
         let expected = ["findings":"脆弱性", "traffic":"トラフィック", "llm-records":"LLM 履歴", "notify":"通知配信", "intercept":"インターセプトルール", "approvals":"承認履歴"]
         for (id, title) in expected {

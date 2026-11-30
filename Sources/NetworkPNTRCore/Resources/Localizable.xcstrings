@@ -21871,6 +21871,498 @@
         "ja": { "stringUnit": { "state": "translated", "value": "レポートがありません" } }
       }
     },
+    "task.detail.archive.disabledInherited": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unarchived task #{id} directly inherits this task; archive the dependent task first" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "アーカイブされていないタスク #{id} がこのタスクを直接継承しているため、依存するタスクを先にアーカイブしてください" } }
+      }
+    },
+    "task.detail.archive.disabledQueued": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Queued tasks must be paused first" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "待機中のタスクは、先に一時停止する必要があります" } }
+      }
+    },
+    "task.detail.archive.disabledRunning": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Running tasks must be paused first" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "実行中のタスクは、先に一時停止する必要があります" } }
+      }
+    },
+    "task.detail.archive.trigger": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Archive task" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクをアーカイブ" } }
+      }
+    },
+    "task.detail.control.completed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Completed" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "完了" } }
+      }
+    },
+    "task.detail.control.ended": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ended" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "終了" } }
+      }
+    },
+    "task.detail.control.failed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Control failed: {message}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "制御に失敗しました: {message}" } }
+      }
+    },
+    "task.detail.control.paused": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Exploration paused" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "探索を一時停止しました" } }
+      }
+    },
+    "task.detail.control.resumed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Exploration resumed" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "探索を再開しました" } }
+      }
+    },
+    "task.detail.llm.backupCount": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "{count} backups" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "予備 {count}件" } }
+      }
+    },
+    "task.detail.llm.chainTitle": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Task LLM configuration chain" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの LLM 設定チェーン" } }
+      }
+    },
+    "task.detail.llm.close": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "閉じる" } }
+      }
+    },
+    "task.detail.llm.controlAria": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "View or switch task LLM configuration" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの LLM 設定を表示または切り替え" } }
+      }
+    },
+    "task.detail.llm.editorDescription": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changes to the order or current configuration take effect from the next LLM call." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "順序や現在の設定を変更すると、次回の LLM 呼び出しから適用されます。" } }
+      }
+    },
+    "task.detail.llm.editorDescriptionTerminal": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The task has already ended, so changes affect only subsequent main agent conversations." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクはすでに終了しているため、変更内容は以降のメインエージェントとの会話にのみ影響します。" } }
+      }
+    },
+    "task.detail.llm.exhausted": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All configurations in the chain are exhausted" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定チェーンをすべて使い切りました" } }
+      }
+    },
+    "task.detail.llm.exhaustedDesc": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All selected configurations were judged to be out of quota. Saving the configuration chain resets the failure state." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "選択した設定がすべてクォータ不足と判定されました。設定チェーンを保存すると、障害状態をリセットできます。" } }
+      }
+    },
+    "task.detail.llm.exhaustedTitle": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All configuration chain quota exhausted" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定チェーンのクォータをすべて使い切りました" } }
+      }
+    },
+    "task.detail.llm.followDefault": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Follow default configuration" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "デフォルト設定に従う" } }
+      }
+    },
+    "task.detail.llm.profileRef": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Config #{id}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定 #{id}" } }
+      }
+    },
+    "task.detail.llm.save": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存" } }
+      }
+    },
+    "task.detail.llm.saveReset": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save and reset" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存してリセット" } }
+      }
+    },
+    "task.detail.llm.saving": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Saving" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存中" } }
+      }
+    },
+    "task.detail.llm.updated": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "LLM configuration updated" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LLM 設定を更新しました" } }
+      }
+    },
+    "task.detail.llm.updatedWithReopened": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "LLM configuration updated and {count} intents blocked by quota overrun recovered" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LLM 設定を更新し、クォータ超過で停止していたインテント {count}件を復旧しました" } }
+      }
+    },
+    "task.detail.llm.updateFailed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update failed: {message}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "更新に失敗しました: {message}" } }
+      }
+    },
+    "task.llmChain.activeSuffix": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "(active)" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "（有効）" } }
+      }
+    },
+    "task.llmChain.backup": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Backup {n}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "予備 {n}" } }
+      }
+    },
+    "task.llmChain.current": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "現在" } }
+      }
+    },
+    "task.llmChain.currentProfile": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current profile" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "現在の設定" } }
+      }
+    },
+    "task.llmChain.emptyHint": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "If no profile is specified, the task follows the agent's or the global active profile." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を指定しない場合、タスクはエージェントまたはグローバルで有効な設定に従います。" } }
+      }
+    },
+    "task.llmChain.moveDown": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move profile down" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を下へ移動" } }
+      }
+    },
+    "task.llmChain.moveUp": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move profile up" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を上へ移動" } }
+      }
+    },
+    "task.llmChain.noMatch": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No matching LLM profiles" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "一致する LLM 設定がありません" } }
+      }
+    },
+    "task.llmChain.noProfiles": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No LLM profiles available" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "利用できる LLM 設定がありません" } }
+      }
+    },
+    "task.llmChain.profileRef": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profile #{id}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定 #{id}" } }
+      }
+    },
+    "task.llmChain.remove": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove profile" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を削除" } }
+      }
+    },
+    "task.llmChain.searchPlaceholder": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search for an LLM profile to add" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LLM 設定を検索して追加" } }
+      }
+    },
+    "task.llmChain.skipped": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skipped" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スキップ" } }
+      }
+    },
+    "task.llmChain.skippedTitle": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profiles before the current cursor aren't chosen as automatic failover targets" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "現在のカーソルより前の設定は、自動フェイルオーバーの対象として選択されません" } }
+      }
+    },
+    "task.llmChain.unavailable": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profile unavailable" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を利用できません" } }
+      }
+    },
+    "task.detail.archive.disabledInherited": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Unarchived task #{id} directly inherits this task; archive the dependent task first" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "アーカイブされていないタスク #{id} がこのタスクを直接継承しているため、依存するタスクを先にアーカイブしてください" } }
+      }
+    },
+    "task.detail.archive.disabledQueued": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Queued tasks must be paused first" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "待機中のタスクは、先に一時停止する必要があります" } }
+      }
+    },
+    "task.detail.archive.disabledRunning": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Running tasks must be paused first" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "実行中のタスクは、先に一時停止する必要があります" } }
+      }
+    },
+    "task.detail.archive.trigger": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Archive task" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクをアーカイブ" } }
+      }
+    },
+    "task.detail.control.completed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Completed" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "完了" } }
+      }
+    },
+    "task.detail.control.ended": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Ended" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "終了" } }
+      }
+    },
+    "task.detail.control.failed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Control failed: {message}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "制御に失敗しました: {message}" } }
+      }
+    },
+    "task.detail.control.paused": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Exploration paused" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "探索を一時停止しました" } }
+      }
+    },
+    "task.detail.control.resumed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Exploration resumed" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "探索を再開しました" } }
+      }
+    },
+    "task.detail.llm.backupCount": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "{count} backups" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "予備 {count}件" } }
+      }
+    },
+    "task.detail.llm.chainTitle": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Task LLM configuration chain" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの LLM 設定チェーン" } }
+      }
+    },
+    "task.detail.llm.close": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Close" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "閉じる" } }
+      }
+    },
+    "task.detail.llm.controlAria": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "View or switch task LLM configuration" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクの LLM 設定を表示または切り替え" } }
+      }
+    },
+    "task.detail.llm.editorDescription": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Changes to the order or current configuration take effect from the next LLM call." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "順序や現在の設定を変更すると、次回の LLM 呼び出しから適用されます。" } }
+      }
+    },
+    "task.detail.llm.editorDescriptionTerminal": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "The task has already ended, so changes affect only subsequent main agent conversations." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスクはすでに終了しているため、変更内容は以降のメインエージェントとの会話にのみ影響します。" } }
+      }
+    },
+    "task.detail.llm.exhausted": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All configurations in the chain are exhausted" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定チェーンをすべて使い切りました" } }
+      }
+    },
+    "task.detail.llm.exhaustedDesc": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All selected configurations were judged to be out of quota. Saving the configuration chain resets the failure state." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "選択した設定がすべてクォータ不足と判定されました。設定チェーンを保存すると、障害状態をリセットできます。" } }
+      }
+    },
+    "task.detail.llm.exhaustedTitle": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "All configuration chain quota exhausted" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定チェーンのクォータをすべて使い切りました" } }
+      }
+    },
+    "task.detail.llm.followDefault": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Follow default configuration" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "デフォルト設定に従う" } }
+      }
+    },
+    "task.detail.llm.profileRef": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Config #{id}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定 #{id}" } }
+      }
+    },
+    "task.detail.llm.save": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存" } }
+      }
+    },
+    "task.detail.llm.saveReset": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Save and reset" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存してリセット" } }
+      }
+    },
+    "task.detail.llm.saving": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Saving" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "保存中" } }
+      }
+    },
+    "task.detail.llm.updated": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "LLM configuration updated" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LLM 設定を更新しました" } }
+      }
+    },
+    "task.detail.llm.updatedWithReopened": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "LLM configuration updated and {count} intents blocked by quota overrun recovered" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LLM 設定を更新し、クォータ超過で停止していたインテント {count}件を復旧しました" } }
+      }
+    },
+    "task.detail.llm.updateFailed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Update failed: {message}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "更新に失敗しました: {message}" } }
+      }
+    },
+    "task.llmChain.activeSuffix": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "(active)" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "（有効）" } }
+      }
+    },
+    "task.llmChain.backup": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Backup {n}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "予備 {n}" } }
+      }
+    },
+    "task.llmChain.current": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "現在" } }
+      }
+    },
+    "task.llmChain.currentProfile": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Current profile" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "現在の設定" } }
+      }
+    },
+    "task.llmChain.emptyHint": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "If no profile is specified, the task follows the agent's or the global active profile." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を指定しない場合、タスクはエージェントまたはグローバルで有効な設定に従います。" } }
+      }
+    },
+    "task.llmChain.moveDown": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move profile down" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を下へ移動" } }
+      }
+    },
+    "task.llmChain.moveUp": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Move profile up" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を上へ移動" } }
+      }
+    },
+    "task.llmChain.noMatch": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No matching LLM profiles" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "一致する LLM 設定がありません" } }
+      }
+    },
+    "task.llmChain.noProfiles": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No LLM profiles available" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "利用できる LLM 設定がありません" } }
+      }
+    },
+    "task.llmChain.profileRef": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profile #{id}" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定 #{id}" } }
+      }
+    },
+    "task.llmChain.remove": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Remove profile" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を削除" } }
+      }
+    },
+    "task.llmChain.searchPlaceholder": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Search for an LLM profile to add" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "LLM 設定を検索して追加" } }
+      }
+    },
+    "task.llmChain.skipped": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Skipped" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "スキップ" } }
+      }
+    },
+    "task.llmChain.skippedTitle": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profiles before the current cursor aren't chosen as automatic failover targets" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "現在のカーソルより前の設定は、自動フェイルオーバーの対象として選択されません" } }
+      }
+    },
+    "task.llmChain.unavailable": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Profile unavailable" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "設定を利用できません" } }
+      }
+    },
     "task.detail.report.copy": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Copy" } },

@@ -69,13 +69,19 @@
         "Sources/NetworkPNTRMac/TaskListView.swift",
         "Sources/NetworkPNTRMac/TaskDetailWorkspaceView.swift",
         "Tests/NetworkPNTRCoreTests/TaskReportWorkspaceTests.swift",
+        "Sources/NetworkPNTRCore/TaskLLMControlWorkspace.swift",
+        "Sources/NetworkPNTRCore/TaskDetailHeaderSemantics.swift",
+        "Sources/NetworkPNTRMac/TaskLLMControlView.swift",
+        "Tests/NetworkPNTRCoreTests/TaskLLMControlWorkspaceTests.swift",
+        "Tests/NetworkPNTRCoreTests/TaskDetailHeaderSemanticsTests.swift",
+        "Tests/NetworkPNTRMacTests/TaskArchiveWorkspaceTests.swift",
         "Tests/NetworkPNTRCoreTests/AppStringsTests.swift"
       ],
       "remainingGates": [
         "Compare page controls, empty/end states, keyboard and VoiceOver with the pinned browser",
         "Compare the concurrency dialog, persisted settings and scheduler effects with the pinned browser using a disposable signed app and guest",
         "Implement the sessions, graph, broadcast, findings, retests, assets, coverage and intercept tab projections",
-        "Implement the native TaskLLMControl UI and compare its mutation effects with disposable fixtures",
+        "Compare TaskLLMControl, pause/resume and archive mutation effects with disposable fixtures",
         "Compare detail-tab loading, error, keyboard and accessibility behavior against the pinned browser"
       ]
     },

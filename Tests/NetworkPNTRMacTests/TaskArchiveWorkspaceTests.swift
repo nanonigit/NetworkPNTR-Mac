@@ -37,6 +37,13 @@ final class TaskArchiveWorkspaceTests: XCTestCase {
         """
     }
     private func reply(_ body: String,status: Int = 202) -> BackendHTTPResponse { .init(status:status,body:Data(body.utf8)) }
+    private func taskRecord(status: String,paused: Bool,queued: Bool,blocker: Any = NSNull()) throws -> TaskRecord {
+        let path = URL(fileURLWithPath:#filePath).deletingLastPathComponent().deletingLastPathComponent().appendingPathComponent("NetworkPNTRCoreTests/Fixtures/task-contract.json")
+        let object = try XCTUnwrap(JSONSerialization.jsonObject(with:Data(contentsOf:path)) as? [String:Any])
+        var value = try XCTUnwrap(object["task"] as? [String:Any]); value["status"] = status; value["paused"] = paused
+        value["queued"] = queued; value["archive_blocked_by_task_id"] = blocker
+        return try BackendJSONCoding.decode(TaskRecord.self,from:JSONSerialization.data(withJSONObject:value))
+    }
     private func record(_ id: Int64 = 17,task: Int64 = 7,state: String = "ready") throws -> TaskArchiveRecord {
         try BackendJSONCoding.decode(TaskArchiveRecord.self,from:Data(row(id,task:task,state:state).utf8))
     }
@@ -52,6 +59,17 @@ final class TaskArchiveWorkspaceTests: XCTestCase {
         let live = TaskStore(service:TaskService(client:api)); await live.refreshList()
         let cold = TaskArchiveStore(service:TaskArchiveService(client:api)); await cold.refresh()
         return (api,TaskArchiveWorkspace(store:live,archives:cold,service:TaskArchiveService(client:api)),live,cold)
+    }
+    @MainActor func testDetailArchivePathUsesPinnedLifecycleRulesWhileListBulkKeepsItsOwnPolicy() async throws {
+        let (_,model,_,_) = try await make()
+        let queuedPaused = try taskRecord(status:"paused",paused:true,queued:true)
+        XCTAssertTrue(model.beginDetailArchive(queuedPaused))
+        XCTAssertEqual(model.context?.taskIDs,[queuedPaused.id])
+        model.close(contextID:try XCTUnwrap(model.context).id)
+
+        XCTAssertFalse(model.beginDetailArchive(try taskRecord(status:"running",paused:false,queued:true)))
+        XCTAssertFalse(model.beginDetailArchive(try taskRecord(status:"paused",paused:true,queued:false,blocker:"7")))
+        XCTAssertNil(model.context)
     }
     @MainActor func testSingleArchiveReceiptIsNotCompletionAndCannotRepeatContext() async throws {
         let (api,model,live,cold) = try await make(); let tasks = try XCTUnwrap(live.list.value)
