@@ -6,13 +6,19 @@ Status: design input for the active product goal. This review changes planning d
 
 | Purpose | Revision | Use |
 | --- | --- | --- |
-| Existing browser behavior and UI/API parity | `e75ae371ad777ffd1eecdd28d2781a6519b05591` | Authoritative for the existing 21 browser workflows and their exact contracts. |
+| Existing browser behavior and UI/API parity | `e75ae371ad777ffd1eecdd28d2781a6519b05591` | Reproducible regression and compatibility reference for the existing browser workflows. |
 | User-designated sibling capability reference | `b130cff6023316f5aef4021387c7aa71f4be2f25` (2026-11-29) | Reference for penetration-testing capability, evidence quality and operational design. The checkout was clean and was not modified. |
 | Current native implementation base | `3d655d6c9199504bf3999ab947cf129ef263b53d` | Identifies the native implementation reviewed for this comparison. |
 
 The browser commit is not present in the sibling checkout's Git object database, so this review does not claim independently verified Git ancestry. The relationship is retained as user-provided context; the two snapshots remain separately pinned and are never conflated.
 
+Primary feature reference: [nanonigit/ARTEX at b130cff](https://github.com/nanonigit/ARTEX/tree/b130cff6023316f5aef4021387c7aa71f4be2f25). Its GitHub default branch and the local clean checkout matched when checked.
+
+The fixed browser remains the regression oracle for the existing 21 workflows and the deployed guest API. Adopting a newer contract requires separate compatibility and migration evidence.
+
 ## Decision rule
+
+When the references differ, use the newer upstream first for implementation order and intended behavior, subject to the following adoption conditions. Record both commits and the reason for each chosen behavior.
 
 1. **Pass the non-negotiable safety gate.** A target-facing operation needs a selected, versioned RoE; guest-only execution; enforcement at the actual network boundary; bounded traffic and resource use; explicit approval for scope expansion and high-impact actions; cancellation and cleanup; and auditable provenance. A feature that fails this gate is redesigned before adoption.
 2. **Then choose the stronger testing workflow.** Compare protocol and asset coverage, finding quality, evidence integrity, repeatability/retest support, analyst control and measured performance on the same owned synthetic lab. More aggressive traffic or a longer tool list does not by itself count as better penetration testing.

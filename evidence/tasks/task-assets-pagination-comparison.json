@@ -1,0 +1,88 @@
+{
+  "sourceCommit": "e75ae371ad777ffd1eecdd28d2781a6519b05591",
+  "backendSHA256": "0ebad83ddda276b03b415d64ce30af44e7a587860f3b660c12563462a0ac5e80",
+  "network": {
+    "network_interfaces": "erspan0,gre0,gretap0,ip6_vti0,ip6gre0,ip6tnl0,ip_vti0,lo,sit0,tunl0",
+    "network_hardware_devices": 0,
+    "network_nonloopback_up": 0,
+    "network_external_routes": 0
+  },
+  "protectedStatuses": [
+    401,
+    401
+  ],
+  "freshEmpty": true,
+  "reseedRejected": true,
+  "cooperativeStop": true,
+  "cases": {
+    "paginationOffsets": [
+      0,
+      50
+    ],
+    "rowCounts": [
+      50,
+      1
+    ],
+    "total": 51,
+    "taskIDs": [
+      7,
+      8
+    ]
+  },
+  "browser": {
+    "checks": [
+      {
+        "lang": "en",
+        "pages": [
+          50,
+          1,
+          50
+        ],
+        "firstPageHead": "page-51.example.test",
+        "lastPageDomain": "page-1.example.test",
+        "boundaryButtonsDisabled": true
+      },
+      {
+        "lang": "ja",
+        "pages": [
+          50,
+          1,
+          50
+        ],
+        "firstPageHead": "page-51.example.test",
+        "lastPageDomain": "page-1.example.test",
+        "boundaryButtonsDisabled": true
+      }
+    ],
+    "chromium": "HeadlessChrome/124.0.6367.78"
+  },
+  "browserImage": "sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d",
+  "browserContainerRemoved": true,
+  "containerRemoved": true,
+  "referenceParentImage": "sha256:735d063ffd4290be40a870c4c77f6a6f9ad16ae306262e2e21e3865cd9c2b91d",
+  "referenceImage": "sha256:9248aaf38e1b6216e2c31aec3947ee697a94a47745ed8de573d69eeabdbb2613",
+  "sourceSHA256": {
+    "check_network.py": "4bc167e71c655d31eda1872f11ad4b8a90b201994834a63c82194a3fa317ee2e",
+    "findings_seed_guest.py": "6b0d66d763d2004e1133d648cbd54281035e00b70ef1413b6ef2faeb730bc665",
+    "chat_upload_contract_fixture.py": "2afd5c87c9d20b48c29d2ff219f0cf45622832c17cab72ec615c38b9b6e4b1b5"
+  },
+  "fixtureNote": "The existing offline harness supplied a customized SQL seed and Chromium scenario. The harness reported the hashes before substitution, so those two hashes are omitted.",
+  "native": {
+    "surface": "Mounted SwiftUI asset tab with injected transport",
+    "language": "en",
+    "observedOffsets": [
+      0,
+      50,
+      0
+    ],
+    "taskID": 8,
+    "scopeCountRequests": 1,
+    "lastVisibleDomain": "page-1.example.test",
+    "lastVisibleRange": "51–51 / 51",
+    "focusedTestsPassed": 24
+  },
+  "screenshotsSHA256": {
+    "browser-ja.png": "7dd757c2c3f839d8552acfb6a2161e066161cdcb7446dd3f4963d144d668a071",
+    "task-assets-last-page-en.png": "87631e1e940b9b9d6a5d6df437f6d01ffd83a930a2806b6de7b57390679a1f4f"
+  }
+}
