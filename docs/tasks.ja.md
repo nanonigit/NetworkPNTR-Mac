@@ -677,13 +677,15 @@ T20d 詳細/レポート初期画面の区切り。タスク一覧の概要イ�
 
 T20e 詳細ヘッダー操作の区切り。固定ブラウザ版のpause/resume、archive起動と確認、タスク固有TaskLLMControlを追加しました。編集画面はrouteごとに秘密を含まないLLM profile一覧を一度読み、順序変更、追加/削除、有効profile選択、枯渇chainのresetを行い、所有者別更新を自動再送せず1回送ります。session/runtime/taskの所有権をasync処理前後で検査し、切替/再開情報を保持します。一覧用のarchive条件がqueuedかつpausedのタスクを誤って拒否する問題を確認し、一覧/一括規則を保った詳細専用条件を追加しました。ヘッダー/エラー/chainの日英resourceを生成ファイルへ反映。Swift全試験875件、Release build、localization exporter --check、21機能のcatalog/resource一致、git diff --checkが成功しました。残る8タブ、署名済みアプリ上の効果、画面ペア、両言語のキーボード/VoiceOverは未完了で、ユーザーtaskは変更していません。無関係なLLM cloud-egress証跡変更はこの区切りに含めません。
 
-## T21 実装計画 — 選択でき、実際に強制されるRoE
+## T21 実装計画 — 選択可能なRoEと無制限の接続
 
 現行アプリ/backendの契約にRoEはありません。ユーザー要望はR9に記録済みですが、実装済みとは扱いません。進行中のT20詳細画面の同等性作業を維持し、T21を別の安全機能として進めます。[英語の設計](roe-design.md) と [日本語の設計](roe-design.ja.md) を参照してください。
 
-1. T21a: 管理対象backendをブラウザ版 e75ae371ad777ffd1eecdd28d2781a6519b05591 に固定し、Goのmodel、入力検証、migration、保存、認証付きAPI契約の試験を先に追加します。profileは変更不能な版、明示的な正のhost/IP/CIDR、除外優先、対応protocol/portと検査種別の許可リスト、要求/並列/時間上限、canonical digestを持ちます。タスクにはserverが検証したsnapshotを保存し、client作成の認可objectを信用しません。
-2. T21b: 英語/日本語のRoE管理画面とタスク作成時の選択を追加します。確定前に正確な版、対象/除外、protocol/port、上限、追加承認を表示します。編集は新しい版を作り、対象範囲を拡張する際は差分と明示確認を求めます。ローカルだけのタスクは使えますが、有効なprofileが選ばれていない状態では対象操作を表示/実行しません。
-3. T21c: 選択したprofile版/digestを各タスク実行へ渡します。snapshotのない既存taskは対象へ通信できません。profile欠落、期限切れ、不一致、検証不能時に無範囲モードへ切り替えません。
-4. T21d: ゲストtask管理と、対象へ接続するすべてのtool入口で変更不能profileを強制します。兄弟版の個別対象承認dialogから除外や任意の範囲を追加できません。拡張は新版と明示確認を必要とします。
-5. T21e: 対応protocolすべてを最終egress境界で強制できるまでゲストNICを無効に保ちます。合成loopback fixtureのみを使い、通信許可/拒否、DNS/redirect変化、IPv4/IPv6、private/予約範囲、誤port/protocol、VPN変更、直接socket、subprocess迂回を証明します。公開対象には通信しません。
+1. T21a: 管理対象backendをブラウザ版 e75ae371ad777ffd1eecdd28d2781a6519b05591 に固定し、Go model、検証、migration、保存、認証APIを試験先行で実装します。RoEモードは版、対象/除外、protocol/port、検査種別、上限、digestを保存します。タスクの`unrestricted`はRoEで設定した全制限を無効にします。許可書類の提出は要求せず、ユーザーが権限を申告したか、権限未確認のまま続行したかをserverが記録します。
+2. T21b: 日英のRoE管理とタスク作成UIを追加します。RoEでは版と範囲の要約を表示し、編集は新版、範囲拡張は差分と明示確認を必要にします。無制限選択には警告、タスクごとの確認、「権限未確認のまま続行」を付け、将来taskの既定として保存しません。ローカル専用のオフライン分析も可能にします。
+3. T21c: 選択モードとserver検証snapshotまたは無制限確認・権限確認状態をtask実行へ固定します。モード指定のない旧taskはローカル専用です。無制限へのfallbackはしません。
+4. T21d: ゲスト管理と全対象tool入口でtaskの選択を強制します。RoEではsnapshotを適用し、無制限では確認後にRoEの全設定を適用しません。独立した高影響操作の確認とVM/Mac隔離は維持します。
+5. T21e: ローカル専用VMにはNICを付けません。RoEの許可/拒否と、無制限時の動作を所有するローカルfixtureだけで試験します。DNS/redirect、IPv4/IPv6、private/予約先、protocol/port、直接socket、subprocess、ホスト管理接続先の拒否、task停止時の失効、監査記録を確認します。公開対象には通信しません。
 6. 各段階で実行済みRED/GREEN、関連するGo/Swift全試験、隔離builder検証、独立したコード/セキュリティレビュー、日英resource、git diff --check を確認します。最終受入では署名済みアプリと使い捨てゲスト、実際の通信境界の証跡、再起動後の保存、日英、キーボード、VoiceOverも必要です。固定版にRoE画面はないため、21機能の対応表を変更せず、新しいネイティブ受入ケースとして記録します。
+
+T21aポリシーcheckpoint: RED `e5f99e6` は通信前にmode policy型がないため失敗しました。Goポリシー層にローカル専用、RoE適用、無制限の判定を追加。無制限はtaskごとの明示確認と`self_attested`または`unverified_continue`の記録がある時だけRoEの対象/除外、port/protocol、検査種別、profile上限を無視し、不正endpointは拒否します。固定backendのtraffic/server全試験とbackend buildが隔離builderで成功し、新しいmode判定/無制限endpoint関数のstatement coverageは100%。API、DB保存、task snapshot連携、ネイティブUI、VM NIC、実egress境界は未実装で、対象への通信はしていません。T21aは継続中です。

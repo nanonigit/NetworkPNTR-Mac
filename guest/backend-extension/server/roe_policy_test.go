@@ -16,10 +16,10 @@ func validRoEProfileInput() roeProfileInput {
 			{Kind: "hostname", Value: "blocked.example.com"},
 			{Kind: "ip", Value: "8.8.8.9"},
 		},
-		Ports: []roePort{{Protocol: "tcp", Port: 443}, {Protocol: "tcp", Port: 80}},
-		TestClasses: []string{"http_observation", "tcp_connect"},
-		MaxRequests: 1000,
-		MaxConcurrency: 4,
+		Ports:              []roePort{{Protocol: "tcp", Port: 443}, {Protocol: "tcp", Port: 80}},
+		TestClasses:        []string{"http_observation", "tcp_connect"},
+		MaxRequests:        1000,
+		MaxConcurrency:     4,
 		MaxDurationSeconds: 900,
 	}
 }
@@ -66,7 +66,7 @@ func TestNormalizeRoEProfileCanonicalizesAndHashesPolicy(t *testing.T) {
 		t.Fatal("distinct profiles unexpectedly shared a digest")
 	}
 	reordered.Includes = []roeTargetRule{
-		{Kind: "hostname", Value: "example.com"},
+		{Kind: "hostname_and_subdomains", Value: "example.com"},
 		{Kind: "cidr", Value: "8.8.8.0/24"},
 		{Kind: "hostname", Value: "xn--bcher-kva.example"},
 	}
@@ -89,13 +89,13 @@ func TestRoEPolicyAllowsOnlyIncludedEndpointAndTestClass(t *testing.T) {
 		t.Fatal(err)
 	}
 	cases := []struct {
-		name string
-		host string
-		ip string
-		protocol string
-		port uint16
+		name      string
+		host      string
+		ip        string
+		protocol  string
+		port      uint16
 		testClass string
-		allow bool
+		allow     bool
 	}{
 		{"included apex", "example.com", "8.8.4.4", "tcp", 443, "http_observation", true},
 		{"included subdomain", "api.example.com", "1.1.1.1", "tcp", 80, "tcp_connect", true},
@@ -124,7 +124,7 @@ func TestRoEPolicyAllowsOnlyIncludedEndpointAndTestClass(t *testing.T) {
 
 func TestNormalizeRoEProfileRejectsUnsafeOrAmbiguousInputs(t *testing.T) {
 	tests := []struct {
-		name string
+		name   string
 		mutate func(*roeProfileInput)
 	}{
 		{"empty include list", func(p *roeProfileInput) { p.Includes = nil }},
@@ -135,7 +135,9 @@ func TestNormalizeRoEProfileRejectsUnsafeOrAmbiguousInputs(t *testing.T) {
 		{"hostname rule with IP", func(p *roeProfileInput) { p.Includes[0] = roeTargetRule{Kind: "hostname", Value: "8.8.8.4"} }},
 		{"invalid IP", func(p *roeProfileInput) { p.Includes[1] = roeTargetRule{Kind: "ip", Value: "8.8.8.999"} }},
 		{"host bits in CIDR", func(p *roeProfileInput) { p.Includes[1].Value = "8.8.8.4/24" }},
-		{"duplicate canonical target", func(p *roeProfileInput) { p.Includes = append(p.Includes, roeTargetRule{Kind: "hostname_and_subdomains", Value: "example.com"}) }},
+		{"duplicate canonical target", func(p *roeProfileInput) {
+			p.Includes = append(p.Includes, roeTargetRule{Kind: "hostname_and_subdomains", Value: "example.com"})
+		}},
 		{"invalid port", func(p *roeProfileInput) { p.Ports[0].Port = 0 }},
 		{"unsupported protocol", func(p *roeProfileInput) { p.Ports[0].Protocol = "icmp" }},
 		{"duplicate port", func(p *roeProfileInput) { p.Ports[1] = p.Ports[0] }},
@@ -171,6 +173,9 @@ func TestRoEExecutionModesRequireExplicitUnrestrictedAcknowledgement(t *testing.
 	unrestrictedEndpoint := roeEndpoint{
 		Host: "192.168.1.45", IP: "192.168.1.45", Protocol: "udp", Port: 65535, TestClass: "unbounded_probe",
 	}
+	mismatchedEndpoint := roeEndpoint{
+		Host: "192.168.1.45", IP: "192.168.1.46", Protocol: "udp", Port: 65535,
+	}
 	cases := []struct {
 		name     string
 		policy   roeExecutionPolicy
@@ -182,14 +187,22 @@ func TestRoEExecutionModesRequireExplicitUnrestrictedAcknowledgement(t *testing.
 		{"scoped mode denies an outside endpoint", roeExecutionPolicy{Mode: roeNetworkModeRoE, Profile: &profile}, outsideScope, false},
 		{"scoped mode fails without a profile", roeExecutionPolicy{Mode: roeNetworkModeRoE}, insideScope, false},
 		{"unrestricted mode requires acknowledgement", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted}, unrestrictedEndpoint, false},
-		{
-			"acknowledged unrestricted mode bypasses every RoE endpoint limit",
-			roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true},
-			unrestrictedEndpoint,
-			true,
-		},
+		{"unrestricted mode requires an authorization disposition", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true}, unrestrictedEndpoint, false},
+		{"unverified authorization can continue explicitly", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, unrestrictedEndpoint, true},
+		{"user-attested authorization can continue", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationSelfAttested}, unrestrictedEndpoint, true},
+		{"unknown authorization disposition denies network", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: "unknown"}, unrestrictedEndpoint, false},
 		{"unknown mode denies network", roeExecutionPolicy{Mode: "unknown", UnrestrictedAcknowledged: true}, unrestrictedEndpoint, false},
 		{"unrestricted mode still requires a resolved destination", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true}, roeEndpoint{Protocol: "udp", Port: 53}, false},
+		{"unrestricted mode rejects host and address mismatch", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, mismatchedEndpoint, false},
+		{"unrestricted mode rejects malformed host", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{Host: "https://example.com/path", IP: "9.9.9.9", Protocol: "tcp", Port: 443}, false},
+		{"unrestricted mode rejects protocol injection characters", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{IP: "9.9.9.9", Protocol: "tcp;echo", Port: 443}, false},
+		{"unrestricted mode accepts any well-formed hostname", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{Host: "outside.example.net", IP: "9.9.9.9", Protocol: "tcp", Port: 22}, true},
+		{"unrestricted mode accepts an address without a hostname or port", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{IP: "127.0.0.1", Protocol: "icmp"}, true},
+		{"unrestricted mode rejects an invalid resolved address", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{Host: "example.com", IP: "not-an-ip", Protocol: "tcp", Port: 443}, false},
+		{"unrestricted mode rejects unspecified destinations", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{IP: "0.0.0.0", Protocol: "tcp", Port: 443}, false},
+		{"unrestricted mode rejects zoned addresses", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{IP: "fe80::1%en0", Protocol: "tcp", Port: 443}, false},
+		{"unrestricted mode rejects local sockets", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{IP: "9.9.9.9", Protocol: "unixgram", Port: 443}, false},
+		{"unrestricted mode rejects oversized protocol names", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true, AuthorizationDisposition: roeAuthorizationUnverifiedContinue}, roeEndpoint{IP: "9.9.9.9", Protocol: strings.Repeat("a", 33), Port: 443}, false},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -199,4 +212,3 @@ func TestRoEExecutionModesRequireExplicitUnrestrictedAcknowledgement(t *testing.
 		})
 	}
 }
-
