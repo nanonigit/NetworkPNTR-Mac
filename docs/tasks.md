@@ -9,6 +9,8 @@
 
 Phase evidence: unit tests for invariants/state/integrity, real-VM integration outputs, browser/native screenshot pairs for each workflow, API-contract comparison against deterministic fixtures, and failure injection. Never count a pending screen as passed because its title exists in a sidebar. Do not use real external security targets in parity fixtures. Each matrix row must have source reference, controls, fixture, actions, expected output, native status, evidence and known differences before release.
 
+Capability comparison input: keep the pinned browser SHA as the existing-workflow oracle and use sibling snapshot `b130cff6023316f5aef4021387c7aa71f4be2f25` to evaluate stronger pentesting capabilities. Choose by validated coverage, evidence quality and analyst workflow only after the non-negotiable selectable-RoE, isolation, egress and approval gates pass. Continue the active T20 detail work; this comparison adds criteria and does not accept or reorder its open parity gates. See `capability-reference-design.md`.
+
 Backend checkpoint: see docs/phase2-verification.md. Guest boot, authenticated vsock, data/auth persistence and five reference API fixture contracts pass; native auth integration is implemented but intermittent guest startup/recovery failures keep the runtime gate open. Streaming/egress, native-click/visual acceptance and broader parity remain pending.
 
 P3 LLM checkpoint: typed profile/pool/retry services and native screens implemented; 11 normalized contract groups match the pinned reference. External create/edit/validation/keyboard-save/activation checks pass. Full LLM interaction/cloud/visual gates remain open; see docs/llm-settings-verification.md.

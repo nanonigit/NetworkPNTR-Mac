@@ -6,6 +6,8 @@ Status: proposed roadmap; no scanner installation, execution or network enableme
 
 Operate approved investigations from the native app: define target scope, choose a tool/profile, preview the plan, start, observe progress, cancel, inspect normalized assets/findings, and export original evidence. Agent commands remain inside the managed Linux guest. No host shell, shares, Docker socket or general host RPC. English/Japanese owned UI only; retain exact original evidence bytes and annotate external Chinese/Korean output separately from translated summaries.
 
+Every run must select a named, versioned RoE profile. No selection means no target-facing traffic. A profile fixes the allowed and excluded targets, protocols/ports, test classes, request and concurrency ceilings, duration, and required approval steps; the run keeps an immutable snapshot. The app, guest supervisor, and actual dial/egress boundary all enforce it: immediately before a connection opens, guest network policy checks the resolved destination IP, port and protocol. It rechecks DNS changes, redirects, IPv4/IPv6 and VPN routes so a tool cannot reach an unapproved destination through another path. LLM/provider and ordinary browsing egress remain separate from scanner target authority. A scope change requires a visible diff and operator confirmation; the selected RoE does not itself approve destructive or high-impact actions. See `capability-reference-design.md`.
+
 ## Upstream feasibility review
 
 Official repositories reviewed for this proposal:
@@ -19,6 +21,8 @@ Official repositories reviewed for this proposal:
 
 These are upstream declarations, not a completed distribution compliance review. Pin exact commits, dependencies, tool data/wordlists, build recipes and hashes before packaging. Include applicable notices and corresponding source obligations; subprocess separation alone does not settle licensing. Never execute upstream install scripts on macOS or permit unverified tool self-updates.
 
+Sibling capability review at `b130cff6023316f5aef4021387c7aa71f4be2f25` identified useful adjacent patterns: bounded ingestion of nmap XML, nuclei/httpx JSONL, ffuf JSON and typed bbot JSONL; evidence-linked findings and retests; and bounded per-host/global pacing with backoff. Evaluate these as first-class harness features. Scanner scope metadata is untrusted input and must be rechecked against the selected RoE; imported output creates candidate assets/findings, never a verified vulnerability by itself. Do not copy the sibling's optional/off-by-default target gate as the app policy. The full comparison and adoption criteria are in `capability-reference-design.md`.
+
 ## Architecture decision
 
 Use versioned guest-side adapters behind typed task manifests instead of exposing arbitrary tool commands to the host. A manifest contains tool build identity, approved target scope, excluded ranges, ports/URLs, module profile, request/packet and concurrency ceilings, duration/output bounds, and network profile. Validate on both application and guest boundaries; execute a fixed binary with an argument vector, never interpolated shell text. Credentials use a separate secret channel and are redacted from logs/results.
@@ -31,7 +35,9 @@ Network policy enforces the approved destination set at the actual egress bounda
 
 ## Phases and tests
 
-H0: typed adapter/run/result contracts, pinned license/build inventory and isolated fixture network. Tests: invalid scope, argument injection, bounded output, parser errors, process-group cancellation, stale UI/session ownership and secret redaction.
+H0: selectable, immutable RoE profile and typed adapter/run/result contracts, pinned license/build inventory and isolated fixture network. Tests: missing profile denies before dispatch; exact allow/exclude matching; IPv4/IPv6/CIDR and DNS/redirect changes; profile revision ownership; invalid scope; argument injection; bounded output; process-group cancellation; stale UI/session ownership; and secret redaction. Include target-gate negative tests at the actual guest egress boundary before adding any NIC.
+
+H0.5: bounded, read-only import of supported scanner reports (nmap XML, nuclei/httpx JSONL, ffuf JSON and bbot JSONL). Confine reads to the task workspace, reject symlinks/non-regular files and oversized inputs, retain tool/version/source/hash, recheck every parsed target against RoE and preserve third-party intelligence as untrusted. Test malformed, oversized, out-of-scope, prompt-injection-shaped and duplicate records. An import must not run a scanner or mutate a target.
 
 H1: Dirsearch end to end against owned fixture HTTP services. Tests: known/absent paths, wildcard responses, redirects outside scope, rate limits, authentication secrecy, cancellation, restart persistence and raw artifact hash. Use the browser workflow as baseline where one exists; new workflows require their own native acceptance cases.
 
