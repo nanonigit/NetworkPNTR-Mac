@@ -1043,6 +1043,8 @@ T20e detail-header interaction checkpoint. Added the pinned browser's pause/resu
 
 T20f task asset read checkpoint. Against the fixed browser source `e75ae371ad777ffd1eecdd28d2781a6519b05591`, the Mac read service now passes `task_id` to the paginated list, DSL search and type counts. It retains the task-specific source label, summary and node ID. Invalid IDs fail before dispatch, and a returned row without the requested task membership invalidates the page. All 19 focused tests passed. The complete Swift run recorded 1,330 passes and one existing accessibility skip. The native tab and signed VM/browser comparison remain open.
 
+T20f native task asset tab. The detail route uses the authenticated task-specific asset catalog, with the same six asset types, initial root-domain selection, DSL reset on type change and page sizes as the pinned browser source. The table shows task provenance and keeps company administration and global asset deletion outside this view. The read-only tab does not cover the browser's task scope registration or detach actions. The 28 focused tests and localization check passed. The full Swift run recorded 1,332 passes and one existing accessibility skip. Signed-app and browser screen comparison, keyboard and VoiceOver remain open.
+
 ## T21 implementation plan — selectable RoE and unrestricted target access
 
 The RoE mechanism is absent from the current app/backend contract. The user has asked to select it; the requirement is recorded in R9, but it must not be described as implemented. Preserve the active T20 detail parity work and take T21 as a separate safety feature. See the [English design](roe-design.md) and [Japanese design](roe-design.ja.md).

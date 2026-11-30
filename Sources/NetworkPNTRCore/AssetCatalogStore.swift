@@ -19,7 +19,8 @@ import Observation
         fileprivate let revision: UUID
     }
 
-    public private(set) var query = Query()
+    public private(set) var query: Query
+    public let taskID: String?
     public private(set) var isDeleting = false
     public private(set) var deletedCount: Int64?
     public private(set) var deletionUnconfirmed = false
@@ -29,7 +30,17 @@ import Observation
     @ObservationIgnored private let service: AssetCatalogService
     @ObservationIgnored private var deletionRevision = UUID()
 
-    public init(service: AssetCatalogService) { self.service = service }
+    public init(service: AssetCatalogService) {
+        self.service = service
+        taskID = nil
+        query = Query()
+    }
+
+    public init(service: AssetCatalogService, taskID: String) {
+        self.service = service
+        self.taskID = taskID
+        query = Query(type: .rootDomain)
+    }
 
     public var hasNext: Bool {
         guard !page.isStale, let total = page.value?.total, total > 0 else { return false }
@@ -37,6 +48,7 @@ import Observation
     }
 
     public func select(_ type: AssetCatalogType?) {
+        guard taskID == nil || type != nil else { return }
         update(.init(type: type, size: query.size))
     }
 
@@ -67,6 +79,9 @@ import Observation
         deletionRevision = UUID()
         guard await page.refresh({
             do {
+                if let taskID {
+                    return try await service.list(taskID: taskID, type: type, dsl: request.dsl, page: request.page, size: request.size)
+                }
                 return try await service.list(type: type, dsl: request.dsl, page: request.page, size: request.size)
             } catch BackendAPIError.status(400) where !request.dsl.isEmpty {
                 throw AssetCatalogQueryError.invalidDSL
@@ -77,7 +92,7 @@ import Observation
     }
 
     public var canDeleteAssets: Bool {
-        query.type != nil && page.value != nil && !page.isStale && !page.isLoading && !isDeleting
+        taskID == nil && query.type != nil && page.value != nil && !page.isStale && !page.isLoading && !isDeleting
     }
 
     public func prepareDeletion(ids: [Int64]) -> Deletion? {
@@ -108,8 +123,17 @@ import Observation
         counts.invalidate()
     }
 
-    public func refreshCompanies() async { await companies.refresh { try await service.companies() } }
-    public func refreshCounts() async { await counts.refresh { try await service.counts() } }
+    public func refreshCompanies() async {
+        guard taskID == nil else { return }
+        await companies.refresh { try await service.companies() }
+    }
+
+    public func refreshCounts() async {
+        await counts.refresh {
+            if let taskID { return try await service.counts(taskID: taskID) }
+            return try await service.counts()
+        }
+    }
 
     private func update(_ next: Query) {
         guard next != query else { return }

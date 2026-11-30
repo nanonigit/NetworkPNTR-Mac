@@ -21817,6 +21817,12 @@
         "ja": { "stringUnit": { "state": "translated", "value": "再検証" } }
       }
     },
+    "task.detail.assets.source": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Source" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "取得元" } }
+      }
+    },
     "task.detail.tabs.assets": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Test assets" } },

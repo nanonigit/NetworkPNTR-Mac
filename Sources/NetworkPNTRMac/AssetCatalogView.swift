@@ -19,24 +19,43 @@ import SwiftUI
         _store = State(initialValue: AssetCatalogStore(service: service))
     }
 
+    init(service: AssetCatalogService, taskID: String) {
+        self.service = service
+        _store = State(initialValue: AssetCatalogStore(service: service, taskID: taskID))
+    }
+
+    private var isTaskScoped: Bool { store.taskID != nil }
+
     private struct Request: Equatable {
         let query: AssetCatalogStore.Query
         let reload: Int
     }
 
     var body: some View {
+        if isTaskScoped {
+            catalog
+        } else {
+            catalog.navigationTitle(s(.assets))
+        }
+    }
+
+    @ViewBuilder private var catalog: some View {
         let request = Request(query: store.query, reload: reload)
         VStack(alignment: .leading, spacing: 12) {
             HStack {
-                Text(s(.assets)).font(.largeTitle.bold())
+                if isTaskScoped {
+                    Text(s(.taskDetailTabAssets)).font(.headline)
+                } else {
+                    Text(s(.assets)).font(.largeTitle.bold())
+                }
                 Spacer()
-                if !selected.isEmpty {
+                if !isTaskScoped, !selected.isEmpty {
                     Button(countLabel(.assetCatalogDeleteSelected, Int64(selected.count)), role: .destructive) {
                         pendingDeletion = store.prepareDeletion(ids: selected.sorted())
                     }
                     .disabled(!store.canDeleteAssets)
                 }
-                Button(s(.companyAdd)) { companyAction = .create }
+                if !isTaskScoped { Button(s(.companyAdd)) { companyAction = .create } }
                 Button(s(.toolRunRefresh)) { reload += 1 }
                     .disabled(store.page.isLoading || store.companies.isLoading || store.counts.isLoading)
             }
@@ -60,7 +79,9 @@ import SwiftUI
                 draft = ""
                 store.select(type)
             })) {
-                tab(s(.assetCatalogCompany), count: store.companies.value?.count).tag(nil as AssetCatalogType?)
+                if !isTaskScoped {
+                    tab(s(.assetCatalogCompany), count: store.companies.value?.count).tag(nil as AssetCatalogType?)
+                }
                 ForEach(AssetCatalogType.allCases, id: \.self) { type in
                     tab(title(type), count: store.counts.value?[type.rawValue]).tag(Optional(type))
                 }
@@ -99,7 +120,6 @@ import SwiftUI
             }, completed: { companyResult = $0 })
         }
         .padding()
-        .navigationTitle(s(.assets))
         .task(id: request) {
             if !request.query.dsl.isEmpty {
                 do { try await Task.sleep(for: .milliseconds(300)) } catch { return }
@@ -157,17 +177,19 @@ import SwiftUI
                 .onChange(of: draft) { _, value in store.search(value) }
             if type == .rootDomain, let failure = store.companies.failure { error(failure) }
             Table(rows, selection: visibleSelection(rows)) {
-                TableColumn(s(.assetCatalogSelect)) { row in
-                    Toggle(s(.assetCatalogSelect), isOn: Binding(
-                        get: { selected.contains(row.id) },
-                        set: { if $0 { selected.insert(row.id) } else { selected.remove(row.id) } }
-                    ))
-                    .labelsHidden()
+                if !isTaskScoped {
+                    TableColumn(s(.assetCatalogSelect)) { row in
+                        Toggle(s(.assetCatalogSelect), isOn: Binding(
+                            get: { selected.contains(row.id) },
+                            set: { if $0 { selected.insert(row.id) } else { selected.remove(row.id) } }
+                        ))
+                        .labelsHidden()
+                    }
+                    .width(54)
                 }
-                .width(54)
                 TableColumnForEach(columns(type)) { column in
                     TableColumn(column.title) { row in
-                        if let url = column.destination?(row) {
+                        if !isTaskScoped, let url = column.destination?(row) {
                             Link(destination: url) { literal(column.value(row)) }
                                 .help(url.absoluteString)
                         } else {
@@ -175,17 +197,25 @@ import SwiftUI
                         }
                     }
                 }
-                TableColumn(s(.assetCatalogDelete)) { row in
-                    Button {
-                        pendingDeletion = store.prepareDeletion(ids: [row.id])
-                    } label: {
-                        Image(systemName: "trash")
+                if isTaskScoped {
+                    TableColumn(s(.taskDetailAssetSource)) { row in
+                        literal(row.taskSource)
+                            .help([row.taskSourceSummary, row.taskSourceNodeId.map(String.init)]
+                                .compactMap { $0 }.joined(separator: "\n"))
                     }
-                    .buttonStyle(.borderless)
-                    .accessibilityLabel(s(.assetCatalogDelete))
-                    .disabled(!store.canDeleteAssets)
+                } else {
+                    TableColumn(s(.assetCatalogDelete)) { row in
+                        Button {
+                            pendingDeletion = store.prepareDeletion(ids: [row.id])
+                        } label: {
+                            Image(systemName: "trash")
+                        }
+                        .buttonStyle(.borderless)
+                        .accessibilityLabel(s(.assetCatalogDelete))
+                        .disabled(!store.canDeleteAssets)
+                    }
+                    .width(62)
                 }
-                .width(62)
             }
             .id(type)
             .onDeleteCommand {
@@ -205,7 +235,7 @@ import SwiftUI
                     Text("\(range.first, format: .number)–\(range.last, format: .number) / \(page.total, format: .number)")
                         .monospacedDigit()
                 }
-                if !rows.isEmpty, !store.page.isStale {
+                if !isTaskScoped, !rows.isEmpty, !store.page.isStale {
                     let ids = Set(rows.map(\.id))
                     let allSelected = ids.isSubset(of: selected)
                     Button(s(allSelected ? .assetCatalogDeselectPage : .assetCatalogSelectPage)) {
@@ -242,11 +272,14 @@ import SwiftUI
         switch type {
         case .rootDomain:
             let owners = Dictionary(uniqueKeysWithValues: (store.companies.value ?? []).map { ($0.id, $0.name) })
-            return [domain, .init(title: "ICP", value: \.icp),
-                    .init(title: s(.assetCatalogOwner)) { row in
-                        guard let id = row.companyId else { return s(.assetCatalogUnassigned) }
-                        return owners[id] ?? String(id)
-                    }]
+            let base = [domain, Column(title: "ICP", value: \.icp)]
+            if isTaskScoped { return base }
+            return base + [
+                .init(title: s(.assetCatalogOwner)) { row in
+                    guard let id = row.companyId else { return s(.assetCatalogUnassigned) }
+                    return owners[id] ?? String(id)
+                }
+            ]
         case .ip:
             return [ip, .init(title: s(.assetCatalogSegment), value: \.cSegment),
                     .init(title: s(.assetCatalogBoundDomains)) { $0.boundDomains?.joined(separator: ", ") },

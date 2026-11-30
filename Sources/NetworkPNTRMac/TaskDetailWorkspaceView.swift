@@ -269,7 +269,14 @@ import SwiftUI
             TaskDetailView(model: model)
         case .report:
             reportPanel
-        case .sessions, .graph, .broadcast, .findings, .retests, .assets, .coverage, .intercept:
+        case .assets:
+            if let service = model.taskAssetService {
+                AssetCatalogView(service: service, taskID: owner.taskID)
+                    .accessibilityIdentifier("task-detail-assets")
+            } else {
+                ContentUnavailableView(tabTitle(.assets), systemImage: "square.dashed", description: Text(s(.taskUIDetailPending)))
+            }
+        case .sessions, .graph, .broadcast, .findings, .retests, .coverage, .intercept:
             ContentUnavailableView(tabTitle(routes.selectedTab), systemImage: "square.dashed", description: Text(s(.taskUIDetailPending)))
         }
     }

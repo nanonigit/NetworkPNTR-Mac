@@ -104,6 +104,57 @@ final class AssetCatalogServiceTests: XCTestCase {
         XCTAssertEqual(client.calls.count, 3)
     }
 
+    @MainActor func testTaskAssetStoreStartsScopedAndNeverExposesGlobalMutation() async throws {
+        let client = ChatTestTransport()
+        let store = AssetCatalogStore(service: AssetCatalogService(client: client), taskID: "7")
+        XCTAssertEqual(store.query.type, .rootDomain)
+        store.select(nil)
+        await store.refreshCompanies()
+        XCTAssertTrue(client.calls.isEmpty)
+
+        try client.enqueue([
+            "count": 1, "total": 51,
+            "assets": [["id": 9, "type": "root_domain", "last_seen": "fixture", "task_ids": [7]]]
+        ])
+        await store.refreshPage(store.query)
+        XCTAssertEqual(store.page.value?.assets.map(\.id), [9])
+        XCTAssertTrue(store.hasNext)
+        XCTAssertFalse(store.canDeleteAssets)
+        XCTAssertNil(store.prepareDeletion(ids: [9]))
+
+        try client.enqueue(["root_domain": 51])
+        await store.refreshCounts()
+        XCTAssertEqual(store.counts.value?["root_domain"], 51)
+        XCTAssertEqual(client.calls.map(\.path), [
+            "/api/assets?task_id=7&type=root_domain&limit=50&offset=0",
+            "/api/assets/counts?task_id=7"
+        ])
+        XCTAssertTrue(client.calls.allSatisfy { $0.method == "GET" })
+    }
+
+    @MainActor func testTaskAssetStoreDiscardsResponseAfterTypeChangeAndResetsPaging() async throws {
+        let client = ChatTestTransport()
+        let store = AssetCatalogStore(service: AssetCatalogService(client: client), taskID: "7")
+        store.search(#"domain="fixture.example.test""#)
+        store.setPage(1)
+        let previous = store.query
+        client.handler = { _ in
+            store.select(.ip)
+            return try ChatTestTransport.response(["assets": [], "count": 0, "total": 51])
+        }
+        await store.refreshPage(previous)
+        XCTAssertNil(store.page.value)
+        XCTAssertEqual(store.query.type, .ip)
+        XCTAssertEqual(store.query.page, 0)
+        XCTAssertTrue(store.query.dsl.isEmpty)
+
+        client.handler = nil
+        try client.enqueue(["assets": [], "count": 0, "total": 0])
+        await store.refreshPage(store.query)
+        XCTAssertEqual(store.page.value?.total, 0)
+        XCTAssertEqual(client.calls.last?.path, "/api/assets?task_id=7&type=ip&limit=50&offset=0")
+    }
+
     @MainActor func testAcceptsEmptyPageWithTotalAndRejectsInconsistentReceipts() async throws {
         let client = ChatTestTransport()
         let service = AssetCatalogService(client: client)

@@ -2293,6 +2293,8 @@
 	<string>実行中のタスクは、先に一時停止する必要があります</string>
 	<key>task.detail.archive.trigger</key>
 	<string>タスクをアーカイブ</string>
+	<key>task.detail.assets.source</key>
+	<string>取得元</string>
 	<key>task.detail.control.completed</key>
 	<string>完了</string>
 	<key>task.detail.control.ended</key>

@@ -2295,6 +2295,8 @@ Archive IDs: {archives}</string>
 	<string>Running tasks must be paused first</string>
 	<key>task.detail.archive.trigger</key>
 	<string>Archive task</string>
+	<key>task.detail.assets.source</key>
+	<string>Source</string>
 	<key>task.detail.control.completed</key>
 	<string>Completed</string>
 	<key>task.detail.control.ended</key>

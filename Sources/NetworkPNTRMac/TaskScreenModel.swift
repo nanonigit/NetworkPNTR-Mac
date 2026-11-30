@@ -21,6 +21,7 @@ struct TaskDialog: Identifiable {
     let categories: TaskCategoryWorkspace?
     let concurrencySettingsService: TaskConcurrencySettingsService?
     let reportService: TaskReportService?
+    let taskAssetService: AssetCatalogService?
     let llmProfileService: LLMService?
     let taskLLMService: TaskLLMService?
     private(set) var taskTab: TaskScreenTab = .live
@@ -46,10 +47,11 @@ struct TaskDialog: Identifiable {
     private(set) var isSubmitting = false
     @ObservationIgnored private var selectionTask: Task<Void, Never>?
     @ObservationIgnored private var lifecycle = UUID()
-    init(store: TaskStore, creationService: TaskCreationService? = nil, stagingUploader: (any TaskStagingUploading)? = nil, templateService: TaskTemplateService? = nil, categoryService: TaskCategoryService? = nil, bulkService: TaskService? = nil, archiveService: TaskArchiveService? = nil, concurrencySettingsService: TaskConcurrencySettingsService? = nil, reportService: TaskReportService? = nil, llmProfileService: LLMService? = nil, taskLLMService: TaskLLMService? = nil) {
+    init(store: TaskStore, creationService: TaskCreationService? = nil, stagingUploader: (any TaskStagingUploading)? = nil, templateService: TaskTemplateService? = nil, categoryService: TaskCategoryService? = nil, bulkService: TaskService? = nil, archiveService: TaskArchiveService? = nil, concurrencySettingsService: TaskConcurrencySettingsService? = nil, reportService: TaskReportService? = nil, llmProfileService: LLMService? = nil, taskLLMService: TaskLLMService? = nil, taskAssetService: AssetCatalogService? = nil) {
         self.store = store
         self.concurrencySettingsService = concurrencySettingsService
         self.reportService = reportService
+        self.taskAssetService = taskAssetService
         self.llmProfileService = llmProfileService
         self.taskLLMService = taskLLMService
         let archiveStore = archiveService.map { TaskArchiveStore(service:$0) }
