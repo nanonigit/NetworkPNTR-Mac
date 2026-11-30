@@ -199,9 +199,8 @@ import SwiftUI
                 }
                 if isTaskScoped {
                     TableColumn(s(.taskDetailAssetSource)) { row in
-                        literal(row.taskSource)
-                            .help([row.taskSourceSummary, row.taskSourceNodeId.map(String.init)]
-                                .compactMap { $0 }.joined(separator: "\n"))
+                        literal(TaskAssetSourcePresentation.label(row.taskSource, language: language))
+                            .help(taskSourceHelp(row))
                     }
                 } else {
                     TableColumn(s(.assetCatalogDelete)) { row in
@@ -249,6 +248,15 @@ import SwiftUI
                     .disabled(!store.hasNext || store.page.isLoading)
             }
         }
+    }
+
+    private func taskSourceHelp(_ row: AssetCatalogRow) -> String {
+        let summary = ChatText.trim(row.taskSourceSummary ?? "")
+        var lines = [summary.isEmpty ? s(.taskDetailAssetSourceLegacySummary) : summary]
+        if let id = row.taskSourceNodeId, id > 0 {
+            lines.append(AppStrings.formatted(.taskDetailAssetSourceNode, language: language, values: ["id": String(id)]))
+        }
+        return lines.joined(separator: "\n")
     }
 
     private func visibleSelection(_ rows: [AssetCatalogRow]) -> Binding<Set<Int64>> {
@@ -360,4 +368,24 @@ import SwiftUI
 
     private var language: AppLanguage { .preferred(in: [locale.identifier]) }
     private func s(_ key: AppStringKey) -> String { AppStrings.text(key, language: language) }
+}
+
+
+enum TaskAssetSourcePresentation {
+    static func label(_ source: String?, language: AppLanguage) -> String {
+        let raw = ChatText.trim(source ?? "")
+        let key: AppStringKey
+        switch raw {
+        case "agent": key = .taskDetailAssetSourceAgent
+        case "anchor": key = .taskDetailAssetSourceAnchor
+        case "api": key = .taskDetailAssetSourceApi
+        case "company": key = .taskDetailAssetSourceCompany
+        case "", "legacy": key = .taskDetailAssetSourceLegacy
+        case "manual": key = .taskDetailAssetSourceManual
+        case "system": key = .taskDetailAssetSourceSystem
+        case "task": key = .taskDetailAssetSourceTask
+        default: return raw
+        }
+        return AppStrings.text(key, language: language)
+    }
 }

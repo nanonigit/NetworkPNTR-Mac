@@ -2295,6 +2295,26 @@
 	<string>タスクをアーカイブ</string>
 	<key>task.detail.assets.source</key>
 	<string>取得元</string>
+	<key>task.detail.assets.source.agent</key>
+	<string>エージェントが発見</string>
+	<key>task.detail.assets.source.anchor</key>
+	<string>ブラックボードアンカー</string>
+	<key>task.detail.assets.source.api</key>
+	<string>資産 API</string>
+	<key>task.detail.assets.source.company</key>
+	<string>企業との関連</string>
+	<key>task.detail.assets.source.legacy</key>
+	<string>過去の関連</string>
+	<key>task.detail.assets.source.legacySummary</key>
+	<string>過去のタスクの資産連携から移行されたため、詳しい出典の説明はありません</string>
+	<key>task.detail.assets.source.manual</key>
+	<string>手動追加</string>
+	<key>task.detail.assets.source.node</key>
+	<string>出典ノード #{id}</string>
+	<key>task.detail.assets.source.system</key>
+	<string>システムによる関連</string>
+	<key>task.detail.assets.source.task</key>
+	<string>タスクの初期化</string>
 	<key>task.detail.control.completed</key>
 	<string>完了</string>
 	<key>task.detail.control.ended</key>

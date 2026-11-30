@@ -1,0 +1,101 @@
+{
+  "sourceCommit": "e75ae371ad777ffd1eecdd28d2781a6519b05591",
+  "backendSHA256": "0ebad83ddda276b03b415d64ce30af44e7a587860f3b660c12563462a0ac5e80",
+  "network": {
+    "network_interfaces": "erspan0,gre0,gretap0,ip6_vti0,ip6gre0,ip6tnl0,ip_vti0,lo,sit0,tunl0",
+    "network_hardware_devices": 0,
+    "network_nonloopback_up": 0,
+    "network_external_routes": 0
+  },
+  "protectedStatuses": [
+    401,
+    401
+  ],
+  "freshEmpty": true,
+  "reseedRejected": true,
+  "cooperativeStop": true,
+  "cases": {
+    "taskIDs": [
+      7,
+      8
+    ],
+    "rowCounts": [
+      1,
+      1
+    ]
+  },
+  "browser": {
+    "checks": [
+      {
+        "lang": "en",
+        "task": 7,
+        "domain": "previous-task.example.test",
+        "actual": "previous-task.example.test\t—\t\nManual add\n\t"
+      },
+      {
+        "lang": "en",
+        "task": 8,
+        "domain": "second-task.example.test",
+        "actual": "second-task.example.test\t—\t\nManual add\n\t"
+      },
+      {
+        "lang": "ja",
+        "task": 7,
+        "domain": "previous-task.example.test",
+        "actual": "previous-task.example.test\t—\t\n手動追加\n\t"
+      },
+      {
+        "lang": "ja",
+        "task": 8,
+        "domain": "second-task.example.test",
+        "actual": "second-task.example.test\t—\t\n手動追加\n\t"
+      }
+    ],
+    "chromium": "HeadlessChrome/124.0.6367.78"
+  },
+  "browserImage": "sha256:eb3378c1ed0079f94db054a5fe1aaa790a254ec0d6bbc67eda052420d86a179d",
+  "browserContainerRemoved": true,
+  "containerRemoved": true,
+  "referenceParentImage": "sha256:735d063ffd4290be40a870c4c77f6a6f9ad16ae306262e2e21e3865cd9c2b91d",
+  "referenceImage": "sha256:dcc1483bd9345126ae4ce166b3d16e97f99880563d18c3bc3a4ecf7e54507f38",
+  "sourceSHA256": {
+    "check_network.py": "4bc167e71c655d31eda1872f11ad4b8a90b201994834a63c82194a3fa317ee2e",
+    "tool_run_fixture.py": "bd09ca7e390a8cb8af5714b20f2b2b35036e4ad6b05cae60a217f4b1f8a398e7",
+    "findings_seed_guest.py": "6b0d66d763d2004e1133d648cbd54281035e00b70ef1413b6ef2faeb730bc665",
+    "chat_upload_contract_fixture.py": "2afd5c87c9d20b48c29d2ff219f0cf45622832c17cab72ec615c38b9b6e4b1b5",
+    "tool_run_browser_oracle.mjs": "63c3d5fae1f1624734c6d940af135f8b14ecfca548c836548b76c6e93bd73d41"
+  },
+  "native": {
+    "surface": "TasksView in an AppKit window using an injected fixture transport",
+    "test": "TaskAssetTabViewTests.testMountedDetailReloadsAssetTabForNewTaskInBothLanguages",
+    "languages": [
+      "en",
+      "ja"
+    ],
+    "taskIDs": [
+      7,
+      8
+    ],
+    "initialReadCancelledAfterRouteChange": true,
+    "assetGETsPerLanguage": 4,
+    "finalVisibleDomain": "second-task.example.test",
+    "previousDomainVisible": false,
+    "finalSourceLabels": {
+      "en": "Manual add",
+      "ja": "手動追加"
+    },
+    "focusedTestPasses": 9,
+    "focusedTestFailures": 0
+  },
+  "screenshotsSHA256": {
+    "browser-ja.png": "0d53e8d768c2f066dec55c3d8efa0387c0ca07e8acb1694055f4fb8de59dfbf7",
+    "task-assets-en.png": "dad2be405cb5f042d086b4ad71d29e19cf15132d2e5885ce85aec07824a1b946",
+    "task-assets-ja.png": "95557cd036aa0e17e21b343ea7d7225e33cd2bf0ed71fec6280df5679865b36b"
+  },
+  "openChecks": [
+    "Signed native app with production VM transport",
+    "Keyboard and VoiceOver",
+    "Browser task scope registration and detach parity",
+    "Populated pagination beyond one page and other asset types"
+  ]
+}

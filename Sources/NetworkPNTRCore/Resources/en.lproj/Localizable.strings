@@ -2297,6 +2297,26 @@ Archive IDs: {archives}</string>
 	<string>Archive task</string>
 	<key>task.detail.assets.source</key>
 	<string>Source</string>
+	<key>task.detail.assets.source.agent</key>
+	<string>Agent discovery</string>
+	<key>task.detail.assets.source.anchor</key>
+	<string>Blackboard anchor</string>
+	<key>task.detail.assets.source.api</key>
+	<string>Asset API</string>
+	<key>task.detail.assets.source.company</key>
+	<string>Company association</string>
+	<key>task.detail.assets.source.legacy</key>
+	<string>Legacy association</string>
+	<key>task.detail.assets.source.legacySummary</key>
+	<string>Migrated from a legacy task asset link, so no detailed source description is available</string>
+	<key>task.detail.assets.source.manual</key>
+	<string>Manual add</string>
+	<key>task.detail.assets.source.node</key>
+	<string>Source node #{id}</string>
+	<key>task.detail.assets.source.system</key>
+	<string>System association</string>
+	<key>task.detail.assets.source.task</key>
+	<string>Task initialization</string>
 	<key>task.detail.control.completed</key>
 	<string>Completed</string>
 	<key>task.detail.control.ended</key>

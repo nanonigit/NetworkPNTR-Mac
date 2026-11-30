@@ -21823,6 +21823,166 @@
         "ja": { "stringUnit": { "state": "translated", "value": "取得元" } }
       }
     },
+    "task.detail.assets.source.agent": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Agent discovery"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "エージェントが発見"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.anchor": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blackboard anchor"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ブラックボードアンカー"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.api": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asset API"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "資産 API"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.company": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Company association"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "企業との関連"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.legacy": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Legacy association"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去の関連"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.manual": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Manual add"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手動追加"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.system": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "System association"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "システムによる関連"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.task": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Task initialization"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タスクの初期化"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.node": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Source node #{id}"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "出典ノード #{id}"
+          }
+        }
+      }
+    },
+    "task.detail.assets.source.legacySummary": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Migrated from a legacy task asset link, so no detailed source description is available"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "過去のタスクの資産連携から移行されたため、詳しい出典の説明はありません"
+          }
+        }
+      }
+    },
     "task.detail.tabs.assets": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Test assets" } },
