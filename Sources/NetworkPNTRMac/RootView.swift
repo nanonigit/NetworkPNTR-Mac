@@ -10,6 +10,7 @@ struct RootView: View {
     @State private var catalog: FeatureCatalog?
     @State private var catalogError: String?
     @State private var taskDetailID: String?
+    @State private var taskDetailRoute = TaskDetailRouteState()
     @State private var taskScreen: TaskScreenModel?
     @State private var taskOwner: ObjectIdentifier?
     @State private var llmWorkspace = LLMWorkspace()
@@ -171,9 +172,13 @@ struct RootView: View {
         }
         .onChange(of: environment.authentication?.exportSessionGeneration) { _, _ in
             trafficScreen?.reset(); trafficOwner = nil
+            _ = taskDetailRoute.reconcileLifecycle(sessionGeneration: environment.authentication?.exportSessionGeneration, runtimeGeneration: environment.mcpRuntimeEpoch)
+        }
+        .onChange(of: environment.mcpRuntimeEpoch) { _, runtimeGeneration in
+            _ = taskDetailRoute.reconcileLifecycle(sessionGeneration: environment.authentication?.exportSessionGeneration, runtimeGeneration: runtimeGeneration)
         }
         .onChange(of: environment.authentication?.phase) { _, phase in
-            if phase != .authenticated { llmWorkspace.reset(); taskScreen?.reset(); findingScreen?.reset(); trafficScreen?.reset(); taskDetailID = nil }
+            if phase != .authenticated { llmWorkspace.reset(); taskScreen?.reset(); findingScreen?.reset(); trafficScreen?.reset(); taskDetailID = nil; taskDetailRoute.invalidate() }
             if !environment.automaticLocalSession, phase == .needsSetup || phase == .needsLogin || phase == .unavailable { selection = "auth" }
         }
     }
@@ -226,13 +231,14 @@ struct RootView: View {
     }
     @ViewBuilder private func taskContent(_ session: AuthenticationSession) -> some View {
         if taskOwner == ObjectIdentifier(session), let taskScreen {
-            TasksView(model: taskScreen, requestedID: $taskDetailID)
+            TasksView(model: taskScreen, requestedID: $taskDetailID, detailRoute: taskDetailRoute,
+                      sessionGeneration: session.exportSessionGeneration, runtimeGeneration: environment.mcpRuntimeEpoch)
         } else {
             ProgressView().task {
                 guard !Task.isCancelled, session.phase == .authenticated else { return }
                 taskScreen?.reset()
                 let client = AuthenticatedBackendClient(session: session)
-                taskScreen = TaskScreenModel(store: TaskStore(service: TaskService(client: client)), creationService: TaskCreationService(client: client), stagingUploader: client, templateService: TaskTemplateService(client: client), categoryService: TaskCategoryService(client: client), bulkService: TaskService(client: client), archiveService: TaskArchiveService(client: client), concurrencySettingsService: TaskConcurrencySettingsService(client: client))
+                taskScreen = TaskScreenModel(store: TaskStore(service: TaskService(client: client)), creationService: TaskCreationService(client: client), stagingUploader: client, templateService: TaskTemplateService(client: client), categoryService: TaskCategoryService(client: client), bulkService: TaskService(client: client), archiveService: TaskArchiveService(client: client), concurrencySettingsService: TaskConcurrencySettingsService(client: client), reportService: TaskReportService(client: client))
                 taskOwner = ObjectIdentifier(session)
             }
         }

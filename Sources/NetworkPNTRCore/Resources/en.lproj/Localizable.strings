@@ -2287,6 +2287,42 @@ Archive IDs: {archives}</string>
 	<string>New task</string>
 	<key>task.create.unavailable</key>
 	<string>Unavailable selection #{id}</string>
+	<key>task.detail.report.copy</key>
+	<string>Copy</string>
+	<key>task.detail.report.copyFailed</key>
+	<string>Copy failed. Select the text manually and copy it.</string>
+	<key>task.detail.report.copied</key>
+	<string>Markdown copied</string>
+	<key>task.detail.report.empty</key>
+	<string>No report available</string>
+	<key>task.detail.report.loadError</key>
+	<string>Could not load the report. Please try again.</string>
+	<key>task.detail.report.loading</key>
+	<string>Loading…</string>
+	<key>task.detail.report.retry</key>
+	<string>Retry</string>
+	<key>task.detail.report.title</key>
+	<string>Penetration Test Report (Markdown)</string>
+	<key>task.detail.tabs.assets</key>
+	<string>Test assets</string>
+	<key>task.detail.tabs.broadcast</key>
+	<string>Broadcast</string>
+	<key>task.detail.tabs.coverage</key>
+	<string>Asset coverage graph</string>
+	<key>task.detail.tabs.findings</key>
+	<string>Findings</string>
+	<key>task.detail.tabs.graph</key>
+	<string>Exploration path</string>
+	<key>task.detail.tabs.intercept</key>
+	<string>Intercept approval</string>
+	<key>task.detail.tabs.overview</key>
+	<string>Overview</string>
+	<key>task.detail.tabs.report</key>
+	<string>Report</string>
+	<key>task.detail.tabs.retests</key>
+	<string>Retests</string>
+	<key>task.detail.tabs.sessions</key>
+	<string>Sessions</string>
 	<key>task.error.batch</key>
 	<string>Select between 1 and 100 tasks.</string>
 	<key>task.error.creation</key>
@@ -2419,6 +2455,12 @@ Archive IDs: {archives}</string>
 	<string>Pin</string>
 	<key>task.ui.queued</key>
 	<string>Queued</string>
+	<key>task.ui.detailBack</key>
+	<string>Back to task list</string>
+	<key>task.ui.detailOpen</key>
+	<string>Open full details</string>
+	<key>task.ui.detailPending</key>
+	<string>This section is not connected yet.</string>
 	<key>task.ui.refresh</key>
 	<string>Refresh</string>
 	<key>task.ui.rename</key>

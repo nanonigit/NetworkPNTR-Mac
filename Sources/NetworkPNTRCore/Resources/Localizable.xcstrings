@@ -21762,6 +21762,132 @@
         "en": { "stringUnit": { "state": "translated", "value": "Task concurrency limit turned off" } },
         "ja": { "stringUnit": { "state": "translated", "value": "タスクの同時実行制限をオフにしました" } }
       }
+    },
+    "task.ui.detailBack": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Back to task list" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "タスク一覧に戻る" } }
+      }
+    },
+    "task.ui.detailOpen": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Open full details" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "詳細を開く" } }
+      }
+    },
+    "task.ui.detailPending": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "This section is not connected yet." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "この項目はまだ接続されていません。" } }
+      }
+    },
+    "task.detail.tabs.sessions": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Sessions" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "セッション" } }
+      }
+    },
+    "task.detail.tabs.overview": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Overview" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "概要" } }
+      }
+    },
+    "task.detail.tabs.graph": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Exploration path" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "探索パス" } }
+      }
+    },
+    "task.detail.tabs.broadcast": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Broadcast" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ブロードキャスト" } }
+      }
+    },
+    "task.detail.tabs.findings": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Findings" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "脆弱性" } }
+      }
+    },
+    "task.detail.tabs.retests": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retests" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "再検証" } }
+      }
+    },
+    "task.detail.tabs.assets": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Test assets" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "テスト対象資産" } }
+      }
+    },
+    "task.detail.tabs.coverage": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Asset coverage graph" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "資産カバレッジグラフ" } }
+      }
+    },
+    "task.detail.tabs.intercept": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Intercept approval" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "インターセプト承認" } }
+      }
+    },
+    "task.detail.tabs.report": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Report" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "レポート" } }
+      }
+    },
+    "task.detail.report.title": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Penetration Test Report (Markdown)" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ペネトレーションテストレポート (Markdown)" } }
+      }
+    },
+    "task.detail.report.loading": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Loading…" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "読み込み中…" } }
+      }
+    },
+    "task.detail.report.loadError": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not load the report. Please try again." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "レポートを読み込めませんでした。もう一度お試しください。" } }
+      }
+    },
+    "task.detail.report.retry": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Retry" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "再試行" } }
+      }
+    },
+    "task.detail.report.empty": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No report available" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "レポートがありません" } }
+      }
+    },
+    "task.detail.report.copy": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "コピー" } }
+      }
+    },
+    "task.detail.report.copied": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Markdown copied" } },
+        "ja": { "stringUnit": { "state": "translated", "value": "Markdown をコピーしました" } }
+      }
+    },
+    "task.detail.report.copyFailed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Copy failed. Select the text manually and copy it." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "コピーに失敗しました。テキストを選択して手動でコピーしてください。" } }
+      }
     }
   },
   "version": "1.0"

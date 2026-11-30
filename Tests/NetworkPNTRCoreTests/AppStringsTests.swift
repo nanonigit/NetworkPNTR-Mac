@@ -32,6 +32,27 @@ final class AppStringsTests: XCTestCase {
         XCTAssertEqual(AppStrings.featureTitle("chat", fallback: "original", language: .japanese), "チャット")
         XCTAssertEqual(AppStrings.featureTitle("custom", fallback: "自定义 사용자 **literal**", language: .japanese), "自定义 사용자 **literal**")
     }
+    func testTaskDetailTabsAndReportCopyMatchPinnedEnglishAndJapaneseText() {
+        let tabs: [(AppStringKey, String, String)] = [
+            (.taskDetailTabSessions, "Sessions", "セッション"),
+            (.taskDetailTabOverview, "Overview", "概要"),
+            (.taskDetailTabGraph, "Exploration path", "探索パス"),
+            (.taskDetailTabBroadcast, "Broadcast", "ブロードキャスト"),
+            (.taskDetailTabFindings, "Findings", "脆弱性"),
+            (.taskDetailTabRetests, "Retests", "再検証"),
+            (.taskDetailTabAssets, "Test assets", "テスト対象資産"),
+            (.taskDetailTabCoverage, "Asset coverage graph", "資産カバレッジグラフ"),
+            (.taskDetailTabIntercept, "Intercept approval", "インターセプト承認"),
+            (.taskDetailTabReport, "Report", "レポート")
+        ]
+        for (key, english, japanese) in tabs {
+            XCTAssertEqual(AppStrings.text(key, language: .english), english)
+            XCTAssertEqual(AppStrings.text(key, language: .japanese), japanese)
+        }
+        XCTAssertEqual(AppStrings.text(.taskDetailReportCopy, language: .english), "Copy")
+        XCTAssertEqual(AppStrings.text(.taskDetailReportCopy, language: .japanese), "コピー")
+        XCTAssertEqual(AppStrings.text(.taskDetailReportEmpty, language: .japanese), "レポートがありません")
+    }
     func testJapaneseFeatureNamesMatchObservedPinnedBrowserNavigation() {
         let expected = ["findings":"脆弱性", "traffic":"トラフィック", "llm-records":"LLM 履歴", "notify":"通知配信", "intercept":"インターセプトルール", "approvals":"承認履歴"]
         for (id, title) in expected {

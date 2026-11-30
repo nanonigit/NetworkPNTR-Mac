@@ -14,10 +14,12 @@ final class TaskReportWorkspaceTests: XCTestCase {
         await workspace.load(owner: owner, sessionGeneration: session, runtimeGeneration: runtime)
         XCTAssertTrue(api.calls.isEmpty)
         XCTAssertNil(workspace.report)
+        XCTAssertFalse(workspace.hasLoaded)
 
         XCTAssertTrue(routes.select(.report, owner: owner))
         await workspace.load(owner: owner, sessionGeneration: session, runtimeGeneration: runtime)
         XCTAssertEqual(workspace.report, "# Report\n\nLiteral 中文 한국어")
+        XCTAssertTrue(workspace.hasLoaded)
         XCTAssertFalse(workspace.isLoading)
         XCTAssertFalse(workspace.hasFailed)
         XCTAssertEqual(api.calls.map(\.path), ["/api/report?task=7"])
@@ -34,6 +36,7 @@ final class TaskReportWorkspaceTests: XCTestCase {
         let workspace = TaskReportWorkspace(service: TaskReportService(client: api), routes: routes)
 
         await workspace.load(owner: owner, sessionGeneration: session, runtimeGeneration: runtime)
+        XCTAssertTrue(workspace.hasLoaded)
         XCTAssertTrue(workspace.hasFailed)
         XCTAssertNil(workspace.report)
         XCTAssertFalse(workspace.isLoading)
@@ -41,8 +44,26 @@ final class TaskReportWorkspaceTests: XCTestCase {
         XCTAssertTrue(routes.retryRead(owner: owner))
         await workspace.load(owner: owner, sessionGeneration: session, runtimeGeneration: runtime)
         XCTAssertFalse(workspace.hasFailed)
+        XCTAssertTrue(workspace.hasLoaded)
         XCTAssertEqual(workspace.report, "# Recovered")
         XCTAssertEqual(api.calls.count, 2)
+    }
+
+    @MainActor func testEmptySuccessfulResponseIsLoadedEmptyState() async throws {
+        let api = ChatTestTransport()
+        api.replies.append(.init(status: 200, body: Data()))
+        let routes = TaskDetailRouteState()
+        let session = UUID(), runtime = UUID()
+        let owner = try routes.open(taskID: "7", sessionGeneration: session, runtimeGeneration: runtime)
+        XCTAssertTrue(routes.select(.report, owner: owner))
+        let workspace = TaskReportWorkspace(service: TaskReportService(client: api), routes: routes)
+
+        await workspace.load(owner: owner, sessionGeneration: session, runtimeGeneration: runtime)
+
+        XCTAssertTrue(workspace.hasLoaded)
+        XCTAssertEqual(workspace.report, "")
+        XCTAssertFalse(workspace.hasFailed)
+        XCTAssertFalse(workspace.isLoading)
     }
 
     @MainActor func testRouteChangeRejectsAnInFlightReportResult() async throws {
@@ -71,6 +92,7 @@ final class TaskReportWorkspaceTests: XCTestCase {
         await pending.value
 
         XCTAssertNil(workspace.report)
+        XCTAssertFalse(workspace.hasLoaded)
         XCTAssertFalse(workspace.hasFailed)
         XCTAssertFalse(workspace.isLoading)
         signal.finish()

@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor struct TaskDetailView: View {
     let model: TaskScreenModel
+    var onOpenFullDetail: ((String) -> Void)? = nil
     @Environment(\.locale) private var locale
     private var language: AppLanguage { .preferred(in: [locale.identifier]) }
     private func s(_ key: AppStringKey) -> String { AppStrings.text(key, language: language) }
@@ -17,6 +18,10 @@ import SwiftUI
                         Text(task.name.isEmpty ? AppStrings.formatted(.taskUIUnnamed, language: language, values: ["id": task.id]) : task.name).font(.title2.bold())
                         Text(task.id).font(.caption.monospaced()).textSelection(.enabled)
                         Text(DashboardLabels.text(task.status, domain: .task, language: language)).foregroundStyle(.secondary)
+                        if let onOpenFullDetail {
+                            Button(s(.taskUIDetailOpen), systemImage: "arrow.up.right.square") { onOpenFullDetail(task.id) }
+                                .accessibilityIdentifier("task-detail-open-full")
+                        }
                         if model.store.activeID == task.id { Label(s(.taskUIActive), systemImage: "bolt.fill") }
                         if task.queued { Label(s(.taskUIQueued), systemImage: "clock") }
                         actions(task)

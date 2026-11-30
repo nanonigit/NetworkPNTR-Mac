@@ -20,6 +20,7 @@ struct TaskDialog: Identifiable {
     let bulk: TaskBulkWorkspace?
     let categories: TaskCategoryWorkspace?
     let concurrencySettingsService: TaskConcurrencySettingsService?
+    let reportService: TaskReportService?
     private(set) var taskTab: TaskScreenTab = .live
     private(set) var archiveQueryDraft = ""
     private(set) var taskPage = 1
@@ -43,9 +44,10 @@ struct TaskDialog: Identifiable {
     private(set) var isSubmitting = false
     @ObservationIgnored private var selectionTask: Task<Void, Never>?
     @ObservationIgnored private var lifecycle = UUID()
-    init(store: TaskStore, creationService: TaskCreationService? = nil, stagingUploader: (any TaskStagingUploading)? = nil, templateService: TaskTemplateService? = nil, categoryService: TaskCategoryService? = nil, bulkService: TaskService? = nil, archiveService: TaskArchiveService? = nil, concurrencySettingsService: TaskConcurrencySettingsService? = nil) {
+    init(store: TaskStore, creationService: TaskCreationService? = nil, stagingUploader: (any TaskStagingUploading)? = nil, templateService: TaskTemplateService? = nil, categoryService: TaskCategoryService? = nil, bulkService: TaskService? = nil, archiveService: TaskArchiveService? = nil, concurrencySettingsService: TaskConcurrencySettingsService? = nil, reportService: TaskReportService? = nil) {
         self.store = store
         self.concurrencySettingsService = concurrencySettingsService
+        self.reportService = reportService
         let archiveStore = archiveService.map { TaskArchiveStore(service:$0) }
         archives = archiveStore
         if let archiveStore, let archiveService { archiveActions = TaskArchiveWorkspace(store:store,archives:archiveStore,service:archiveService) }

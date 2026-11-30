@@ -2285,6 +2285,42 @@
 	<string>新しいタスク</string>
 	<key>task.create.unavailable</key>
 	<string>利用できない選択 #{id}</string>
+	<key>task.detail.report.copy</key>
+	<string>コピー</string>
+	<key>task.detail.report.copyFailed</key>
+	<string>コピーに失敗しました。テキストを選択して手動でコピーしてください。</string>
+	<key>task.detail.report.copied</key>
+	<string>Markdown をコピーしました</string>
+	<key>task.detail.report.empty</key>
+	<string>レポートがありません</string>
+	<key>task.detail.report.loadError</key>
+	<string>レポートを読み込めませんでした。もう一度お試しください。</string>
+	<key>task.detail.report.loading</key>
+	<string>読み込み中…</string>
+	<key>task.detail.report.retry</key>
+	<string>再試行</string>
+	<key>task.detail.report.title</key>
+	<string>ペネトレーションテストレポート (Markdown)</string>
+	<key>task.detail.tabs.assets</key>
+	<string>テスト対象資産</string>
+	<key>task.detail.tabs.broadcast</key>
+	<string>ブロードキャスト</string>
+	<key>task.detail.tabs.coverage</key>
+	<string>資産カバレッジグラフ</string>
+	<key>task.detail.tabs.findings</key>
+	<string>脆弱性</string>
+	<key>task.detail.tabs.graph</key>
+	<string>探索パス</string>
+	<key>task.detail.tabs.intercept</key>
+	<string>インターセプト承認</string>
+	<key>task.detail.tabs.overview</key>
+	<string>概要</string>
+	<key>task.detail.tabs.report</key>
+	<string>レポート</string>
+	<key>task.detail.tabs.retests</key>
+	<string>再検証</string>
+	<key>task.detail.tabs.sessions</key>
+	<string>セッション</string>
 	<key>task.error.batch</key>
 	<string>1〜100件のタスクを選択してください。</string>
 	<key>task.error.creation</key>
@@ -2417,6 +2453,12 @@
 	<string>ピン留め</string>
 	<key>task.ui.queued</key>
 	<string>待機中</string>
+	<key>task.ui.detailBack</key>
+	<string>タスク一覧に戻る</string>
+	<key>task.ui.detailOpen</key>
+	<string>詳細を開く</string>
+	<key>task.ui.detailPending</key>
+	<string>この項目はまだ接続されていません。</string>
 	<key>task.ui.refresh</key>
 	<string>更新</string>
 	<key>task.ui.rename</key>

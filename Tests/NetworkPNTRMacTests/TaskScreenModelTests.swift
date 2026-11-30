@@ -134,7 +134,8 @@ final class TaskScreenModelTests: XCTestCase {
         XCTAssertTrue(model.beginRename(try record())); model.renameDraft = "literal 中文 한국어 {name}"; model.query = "literal"
         let context = try XCTUnwrap(model.dialog).id
         for language in AppLanguage.allCases {
-            for content in [AnyView(TasksView(model: model, requestedID: .constant(nil))), AnyView(TaskDialogView(model: model, contextID: context))] {
+            let tasks = TasksView(model: model, requestedID: .constant(nil), detailRoute: TaskDetailRouteState(), sessionGeneration: nil, runtimeGeneration: nil)
+            for content in [AnyView(tasks), AnyView(TaskDialogView(model: model, contextID: context))] {
                 let hosting = NSHostingView(rootView: content.environment(\.locale, language.locale))
                 hosting.frame = NSRect(x: 0, y: 0, width: 950, height: 680); hosting.layoutSubtreeIfNeeded()
                 XCTAssertTrue(hosting.fittingSize.width.isFinite); XCTAssertTrue(hosting.fittingSize.height.isFinite)

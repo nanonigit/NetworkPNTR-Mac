@@ -64,12 +64,18 @@
         "Sources/NetworkPNTRMac/TaskConcurrencySettingsView.swift",
         "Tests/NetworkPNTRCoreTests/TaskLLMServiceTests.swift",
         "Tests/NetworkPNTRCoreTests/TaskDetailRouteStateTests.swift",
-        "Tests/NetworkPNTRCoreTests/TaskReportServiceTests.swift"
+        "Tests/NetworkPNTRCoreTests/TaskReportServiceTests.swift",
+        "Sources/NetworkPNTRCore/TaskReportWorkspace.swift",
+        "Sources/NetworkPNTRMac/TaskListView.swift",
+        "Sources/NetworkPNTRMac/TaskDetailWorkspaceView.swift",
+        "Tests/NetworkPNTRCoreTests/TaskReportWorkspaceTests.swift",
+        "Tests/NetworkPNTRCoreTests/AppStringsTests.swift"
       ],
       "remainingGates": [
         "Compare page controls, empty/end states, keyboard and VoiceOver with the pinned browser",
         "Compare the concurrency dialog, persisted settings and scheduler effects with the pinned browser using a disposable signed app and guest",
-        "Implement the ten-tab /function/tasks/detail workspace and native TaskLLMControl UI",
+        "Implement the sessions, graph, broadcast, findings, retests, assets, coverage and intercept tab projections",
+        "Implement the native TaskLLMControl UI and compare its mutation effects with disposable fixtures",
         "Compare detail-tab loading, error, keyboard and accessibility behavior against the pinned browser"
       ]
     },
@@ -519,7 +525,7 @@
     {
       "route": "/function/tasks/detail",
       "source": "web/src/app/(main)/function/tasks/detail/page.tsx",
-      "status": "pending",
+      "status": "in_progress",
       "required": true
     },
     {
