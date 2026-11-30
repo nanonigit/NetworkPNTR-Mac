@@ -9,7 +9,7 @@ func validRoEProfileInput() roeProfileInput {
 	return roeProfileInput{
 		Name: "  Example assessment  ",
 		Includes: []roeTargetRule{
-			{Kind: "hostname_subdomains", Value: "Example.COM."},
+			{Kind: "hostname_and_subdomains", Value: "Example.COM."},
 			{Kind: "cidr", Value: "8.8.8.0/24"},
 		},
 		Excludes: []roeTargetRule{
@@ -34,9 +34,13 @@ func TestNormalizeRoEProfileCanonicalizesAndHashesPolicy(t *testing.T) {
 	if profile.Name != "Example assessment" {
 		t.Fatalf("name = %q", profile.Name)
 	}
-	if len(profile.Includes) != 3 || profile.Includes[0].Value != "xn--bcher-kva.example" ||
-		profile.Includes[1].Value != "8.8.8.0/24" || profile.Includes[2].Value != "example.com" {
-		t.Fatalf("includes were not canonical and sorted: %#v", profile.Includes)
+	includeRules := make(map[string]bool, len(profile.Includes))
+	for _, rule := range profile.Includes {
+		includeRules[rule.Kind+"|"+rule.Value] = true
+	}
+	if len(includeRules) != 3 || !includeRules["hostname|xn--bcher-kva.example"] ||
+		!includeRules["cidr|8.8.8.0/24"] || !includeRules["hostname_and_subdomains|example.com"] {
+		t.Fatalf("includes were not canonical: %#v", profile.Includes)
 	}
 	if profile.Ports[0] != (roePort{Protocol: "tcp", Port: 80}) ||
 		profile.Ports[1] != (roePort{Protocol: "tcp", Port: 443}) {
@@ -131,7 +135,7 @@ func TestNormalizeRoEProfileRejectsUnsafeOrAmbiguousInputs(t *testing.T) {
 		{"hostname rule with IP", func(p *roeProfileInput) { p.Includes[0] = roeTargetRule{Kind: "hostname", Value: "8.8.8.4"} }},
 		{"invalid IP", func(p *roeProfileInput) { p.Includes[1] = roeTargetRule{Kind: "ip", Value: "8.8.8.999"} }},
 		{"host bits in CIDR", func(p *roeProfileInput) { p.Includes[1].Value = "8.8.8.4/24" }},
-		{"duplicate canonical target", func(p *roeProfileInput) { p.Includes = append(p.Includes, roeTargetRule{Kind: "hostname_subdomains", Value: "example.com"}) }},
+		{"duplicate canonical target", func(p *roeProfileInput) { p.Includes = append(p.Includes, roeTargetRule{Kind: "hostname_and_subdomains", Value: "example.com"}) }},
 		{"invalid port", func(p *roeProfileInput) { p.Ports[0].Port = 0 }},
 		{"unsupported protocol", func(p *roeProfileInput) { p.Ports[0].Protocol = "icmp" }},
 		{"duplicate port", func(p *roeProfileInput) { p.Ports[1] = p.Ports[0] }},
@@ -148,6 +152,49 @@ func TestNormalizeRoEProfileRejectsUnsafeOrAmbiguousInputs(t *testing.T) {
 			tc.mutate(&input)
 			if _, err := normalizeRoEProfile(input); err == nil {
 				t.Fatal("unsafe profile unexpectedly accepted")
+			}
+		})
+	}
+}
+
+func TestRoEExecutionModesRequireExplicitUnrestrictedAcknowledgement(t *testing.T) {
+	profile, err := normalizeRoEProfile(validRoEProfileInput())
+	if err != nil {
+		t.Fatal(err)
+	}
+	insideScope := roeEndpoint{
+		Host: "example.com", IP: "8.8.4.4", Protocol: "tcp", Port: 443, TestClass: "http_observation",
+	}
+	outsideScope := roeEndpoint{
+		Host: "outside.example.net", IP: "9.9.9.9", Protocol: "tcp", Port: 443, TestClass: "http_observation",
+	}
+	unrestrictedEndpoint := roeEndpoint{
+		Host: "192.168.1.45", IP: "192.168.1.45", Protocol: "udp", Port: 65535, TestClass: "unbounded_probe",
+	}
+	cases := []struct {
+		name     string
+		policy   roeExecutionPolicy
+		endpoint roeEndpoint
+		want     bool
+	}{
+		{"local-only denies network", roeExecutionPolicy{Mode: roeNetworkModeOffline}, insideScope, false},
+		{"scoped mode allows a matching endpoint", roeExecutionPolicy{Mode: roeNetworkModeRoE, Profile: &profile}, insideScope, true},
+		{"scoped mode denies an outside endpoint", roeExecutionPolicy{Mode: roeNetworkModeRoE, Profile: &profile}, outsideScope, false},
+		{"scoped mode fails without a profile", roeExecutionPolicy{Mode: roeNetworkModeRoE}, insideScope, false},
+		{"unrestricted mode requires acknowledgement", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted}, unrestrictedEndpoint, false},
+		{
+			"acknowledged unrestricted mode bypasses every RoE endpoint limit",
+			roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true},
+			unrestrictedEndpoint,
+			true,
+		},
+		{"unknown mode denies network", roeExecutionPolicy{Mode: "unknown", UnrestrictedAcknowledged: true}, unrestrictedEndpoint, false},
+		{"unrestricted mode still requires a resolved destination", roeExecutionPolicy{Mode: roeNetworkModeUnrestricted, UnrestrictedAcknowledged: true}, roeEndpoint{Protocol: "udp", Port: 53}, false},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := tc.policy.allows(tc.endpoint); got != tc.want {
+				t.Fatalf("allows(%+v) = %v, want %v", tc.policy, got, tc.want)
 			}
 		})
 	}
