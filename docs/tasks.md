@@ -1,5 +1,15 @@
 # Phases and test gates
 
+## Feature Complete First
+
+Ship a usable Apple Silicon build with the managed VM and automatic local authentication before polishing individual workflows. Prioritize the remaining primary screens and their basic operations. Use the newer upstream for intended behavior and existing contracts and fixtures for quick verification. Record isolated follow-up issues in the backlog and continue independent work.
+
+### Technical Debt Backlog
+
+- Extend the existing task asset comparison to the remaining populated asset types and exercise its keyboard and VoiceOver controls.
+- Compare task detail layouts in both languages, including overflow and large result sets, after the remaining primary tabs are connected.
+- Complete signed installation, rollback and wider reliability checks before formal distribution. Keep VM isolation, authentication and data protection in the basic milestone.
+
 - [x] P0: baseline all navigation/page/API routes; requirements/design/parity and failure-test plan; live browser evidence; independent private repository.
 - [ ] P1: real signed macOS app boots/stops Linux with no Docker dependency, no host shares or network; integrity failures prevent boot; start-stop-start and timeout/error paths verified; app window inspected.
 - [ ] P2: guest ARTEX/PostgreSQL, persistence, authenticated vsock API, crash recovery; identical fixture data and auth behavior compared with reference; secrets/egress design and negative tests.
@@ -1048,6 +1058,8 @@ T20f native task asset tab. The detail route uses the authenticated task-specifi
 T20f rendered task asset comparison. Chromium ran the fixed browser in a disposable offline container. It showed one matching root domain for each of two synthetic tasks in English and Japanese and the same localized manual source label. A mounted SwiftUI window checked that switching tasks cancels the earlier read and requested each task’s list and counts only once. After the delayed reply, the final screenshots showed only the second task’s asset. The Mac now localizes all known source codes and the source-node tooltip. All nine focused tests and the localization check passed. This covers one populated root-domain page. The signed native VM transport, keyboard and VoiceOver remain unverified. [Comparison record](../evidence/tasks/task-assets-view-comparison.json)
 
 T20f pagination comparison. The fixed offline browser showed 50, 1 and 50 rows after Next and Previous in both locales. A mounted English Mac tab sent offsets 0, 50 and 0 for task 8, and the last page showed the sole asset and range 51–51 / 51. Twenty-four focused Swift tests passed. The newer upstream retains these page sizes and task filtering and adds a 10-second refresh while visible and an immediate refresh on return. Prefer that behavior for the next task-asset update, with tests for visibility and task ownership. The current comparison does not verify the newer refresh, signed VM transport, keyboard or VoiceOver. [Comparison record](../evidence/tasks/task-assets-pagination-comparison.json)
+
+T20 task Findings tab. Both upstream revisions use the task-scoped Findings GET and the single-field status PATCH. The native tab reuses that authenticated service, shows direct and inherited findings, expands saved evidence as plain text, sorts by discovery time, and refreshes while active. Inherited rows display their source and remain read-only. A status action sends one PATCH followed by readback, and an unconfirmed receipt is shown explicitly. Twenty-five focused tests passed, including the hosted task-scoped read and stopping refresh after leaving the route. Actual status interaction, the separate detail link, and a signed app/browser comparison remain open.
 
 ## T21 implementation plan — selectable RoE and unrestricted target access
 

@@ -2325,6 +2325,10 @@
 	<string>探索を一時停止しました</string>
 	<key>task.detail.control.resumed</key>
 	<string>探索を再開しました</string>
+	<key>task.detail.findings.empty</key>
+	<string>このタスクと直接関連するタスクに、確定済みの指摘事項はまだありません。</string>
+	<key>task.detail.findings.statusUnconfirmed</key>
+	<string>ステータスの変更を確認できませんでした。再取得したステータスを確認してください。</string>
 	<key>task.detail.llm.backupCount</key>
 	<string>予備 {count}件</string>
 	<key>task.detail.llm.chainTitle</key>

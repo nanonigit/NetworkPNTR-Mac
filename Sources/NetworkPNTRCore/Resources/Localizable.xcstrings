@@ -21983,6 +21983,18 @@
         }
       }
     },
+    "task.detail.findings.empty": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "No confirmed findings yet for this task or its directly linked tasks." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "このタスクと直接関連するタスクに、確定済みの指摘事項はまだありません。" } }
+      }
+    },
+    "task.detail.findings.statusUnconfirmed": {
+      "localizations": {
+        "en": { "stringUnit": { "state": "translated", "value": "Could not confirm the status change. Check the refreshed status." } },
+        "ja": { "stringUnit": { "state": "translated", "value": "ステータスの変更を確認できませんでした。再取得したステータスを確認してください。" } }
+      }
+    },
     "task.detail.tabs.assets": {
       "localizations": {
         "en": { "stringUnit": { "state": "translated", "value": "Test assets" } },

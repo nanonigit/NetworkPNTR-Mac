@@ -654,6 +654,8 @@ public enum AppStringKey: String, CaseIterable, Sendable {
     case taskDetailTabGraph = "task.detail.tabs.graph"
     case taskDetailTabBroadcast = "task.detail.tabs.broadcast"
     case taskDetailTabFindings = "task.detail.tabs.findings"
+    case taskDetailFindingsEmpty = "task.detail.findings.empty"
+    case taskDetailFindingStatusUnconfirmed = "task.detail.findings.statusUnconfirmed"
     case taskDetailTabRetests = "task.detail.tabs.retests"
     case taskDetailTabAssets = "task.detail.tabs.assets"
     case taskDetailAssetSource = "task.detail.assets.source"

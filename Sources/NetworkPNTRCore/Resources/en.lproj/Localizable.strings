@@ -2327,6 +2327,10 @@ Archive IDs: {archives}</string>
 	<string>Exploration paused</string>
 	<key>task.detail.control.resumed</key>
 	<string>Exploration resumed</string>
+	<key>task.detail.findings.empty</key>
+	<string>No confirmed findings yet for this task or its directly linked tasks.</string>
+	<key>task.detail.findings.statusUnconfirmed</key>
+	<string>Could not confirm the status change. Check the refreshed status.</string>
 	<key>task.detail.llm.backupCount</key>
 	<string>{count} backups</string>
 	<key>task.detail.llm.chainTitle</key>

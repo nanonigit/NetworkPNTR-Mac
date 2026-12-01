@@ -276,7 +276,13 @@ import SwiftUI
             } else {
                 ContentUnavailableView(tabTitle(.assets), systemImage: "square.dashed", description: Text(s(.taskUIDetailPending)))
             }
-        case .sessions, .graph, .broadcast, .findings, .retests, .coverage, .intercept:
+        case .findings:
+            if let service = model.taskFindingService {
+                TaskFindingsTab(service: service, owner: owner, routes: routes)
+            } else {
+                ContentUnavailableView(tabTitle(.findings), systemImage: "square.dashed", description: Text(s(.taskUIDetailPending)))
+            }
+        case .sessions, .graph, .broadcast, .retests, .coverage, .intercept:
             ContentUnavailableView(tabTitle(routes.selectedTab), systemImage: "square.dashed", description: Text(s(.taskUIDetailPending)))
         }
     }
